@@ -125,7 +125,7 @@ See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox 
 - Register them with `steambox::win32::RegisterKernel32MemoryShims(registry)`; the resulting addresses can be used by the PE import resolver.
 - Heap flags are deliberately restricted to `HEAP_ZERO_MEMORY` for allocation/reallocation and zero for free/size.
 - **x64 only:** these are native x64 ABI entry points, not x86 guest thunks. The wrappers use the app's process heap; they do not isolate game memory.
-- Virtual-memory wrappers accept only reserve/commit allocation and release/decommit free operations. Protection flags are allowlisted and writable+executable pages are rejected (W^X). This remains a small compatibility subset: host API availability and AppContainer policy must be verified on-device. No file, process, or thread APIs are implemented yet.
+- Virtual-memory wrappers accept only reserve/commit allocation and release/decommit free operations. Only non-executable page protections are accepted by these import shims; executable-memory requests are rejected until Xbox policy is verified. This remains a small compatibility subset: host API availability and AppContainer policy must be verified on-device. No file, process, or thread APIs are implemented yet.
 
 
 ### Win32 HWND compatibility foundation
@@ -208,3 +208,17 @@ This is an independent, experimental project. It is not an official product of V
 
 - Original project: LeeHinze.
 - Updated and rebuilt repository: [Bluey683/SteamBox-Update](https://github.com/Bluey683/SteamBox-Update).
+
+### Initial Xbox UWP compatibility audit
+
+This pass makes conservative changes based on source inspection; it is not a substitute for compiling with the Xbox toolchain or running on a console.
+
+- The CoreWindow skeleton now waits with `ProcessOneAndAllPending` instead of continuously polling, avoiding a busy loop while the app is idle.
+- The KERNEL32 memory shims now reject executable page protections. The separate JIT probe still tests the platform API and must be treated as unavailable unless the Xbox runtime explicitly permits it.
+- The virtual HWND registry now computes rectangle dimensions with 64-bit intermediates and rejects dimensions that cannot fit in a Win32 `LONG`.
+- The x86 thunk metadata now records each argument's original x86 source location (stack, ECX, or EDX) as well as its destination Windows x64 location. This is still metadata only; no executable thunk is emitted.
+- The package manifest targets `Windows.Xbox`, and the project is configured as a UWP x64 app. This does not establish that every imported Win32/WinRT API is allowed or that the package can be installed: package assets/signing and a real Xbox build remain outstanding.
+- PE parsing/layout/import/relocation code is offline buffer processing; it does not grant permission to load or execute desktop PE images inside the UWP process.
+- WinRT wrappers call host WinRT APIs and remain subject to available runtime classes, API contracts, COM ABI, and AppContainer capabilities.
+- No claim of game, Steam client, BepInEx, arbitrary Win32 window, or x86 execution compatibility is made.
+
