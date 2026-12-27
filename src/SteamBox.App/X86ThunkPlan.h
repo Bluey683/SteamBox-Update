@@ -22,6 +22,7 @@ namespace steambox::abi
     struct X86ThunkArgument
     {
         X86ValueKind kind{ X86ValueKind::UInt32 };
+        X86ArgumentLocation guestLocation{ X86ArgumentLocation::Stack };
         X64ArgumentLocation hostLocation{ X64ArgumentLocation::Stack };
         std::uint16_t hostStackOffset{ 0 };
     };
