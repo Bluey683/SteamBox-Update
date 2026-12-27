@@ -21,8 +21,15 @@ namespace steambox::steam
 
         bool IsAmd64Pe(wchar_t const* path, DWORD& error) noexcept
         {
-            HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE |
-                FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            CREATEFILE2_EXTENDED_PARAMETERS createParams{};
+            createParams.dwSize = sizeof(createParams);
+            createParams.dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
+
+            // CreateFileW is desktop-only for this UWP target. CreateFile2 is
+            // available to the Windows Store app partition.
+            HANDLE file = CreateFile2(path, GENERIC_READ,
+                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                OPEN_EXISTING, &createParams);
             if (file == INVALID_HANDLE_VALUE)
             {
                 error = GetLastError();
