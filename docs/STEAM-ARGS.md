@@ -13,7 +13,9 @@ Examples of possible Steam client options (availability and behavior depend on t
 - -silent
 - -nochatui
 - -nofriendsui
+- -nocache
+- -noverifyfiles
 
 Pass each option as its own token. For options that take a value, pass the value as a separate token where Steam expects that form (for example, -applaunch followed by the app ID).
 
-This helper does not validate whether Valve supports a particular option, and it does not bypass UWP restrictions.
+The parser accepts these tokens, but their behavior and support are not confirmed for every Steam client version. In particular, SteamBox does not assume that `-nocache` or `-noverifyfiles` are official or effective options; verify them against the target Steam client before relying on them. This helper does not bypass UWP restrictions.
