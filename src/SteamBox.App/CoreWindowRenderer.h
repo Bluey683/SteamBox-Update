@@ -1,6 +1,8 @@
 #pragma once
 
 #include <d3d11_1.h>
+#include <d2d1.h>
+#include <dwrite.h>
 #include <dxgi1_3.h>
 #include <winrt/Windows.UI.Core.h>
 #include <winrt/base.h>
@@ -29,6 +31,20 @@ namespace steambox::graphics
     private:
         bool CreateRenderTarget() noexcept;
         bool CreateTexturePipeline() noexcept;
+
+        bool CreateFpsOverlayTarget() noexcept;
+        void DrawFpsOverlay() noexcept;
+        void UpdateFpsCounter() noexcept;
+
+        winrt::com_ptr<ID2D1Factory> m_d2dFactory;
+        winrt::com_ptr<ID2D1RenderTarget> m_d2dTarget;
+        winrt::com_ptr<ID2D1SolidColorBrush> m_overlayBrush;
+        winrt::com_ptr<IDWriteFactory> m_writeFactory;
+        winrt::com_ptr<IDWriteTextFormat> m_textFormat;
+        LARGE_INTEGER m_fpsLastCounter{};
+        LARGE_INTEGER m_fpsFrequency{};
+        UINT m_fpsFrameCount{};
+        float m_fps{};
 
         winrt::com_ptr<ID3D11Device> m_device;
         winrt::com_ptr<ID3D11DeviceContext> m_context;
