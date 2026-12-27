@@ -24,7 +24,7 @@ namespace steambox::diagnostics
 
         SYSTEM_INFO systemInfo{};
         GetSystemInfo(&systemInfo);
-        m_processorCount = (std::max)(1u, systemInfo.dwNumberOfProcessors);
+        m_processorCount = (std::max)(1u, static_cast<unsigned int>(systemInfo.dwNumberOfProcessors));
 
         winrt::com_ptr<IDXGIFactory1> factory;
         HRESULT hr = CreateDXGIFactory1(__uuidof(IDXGIFactory1), factory.put_void());
