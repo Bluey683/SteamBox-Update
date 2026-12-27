@@ -69,3 +69,16 @@ hint values. It validates directory bounds and maps import/name RVAs through the
 section parser. This is metadata inspection only: it does not load DLLs, resolve symbols,
 patch the Import Address Table, or bypass the Xbox UWP AppContainer. A missing import or
 unsupported DLL will need an explicit compatibility shim in a later stage.
+
+## PE base relocation support
+
+PERelocations.h/.cpp adds ApplyBaseRelocations() for an image already laid out in a
+caller-owned data buffer. InspectImage() now records the preferred image base and the
+Base Relocation data-directory location. The relocation pass supports PE32 HIGHLOW
+(type 3), PE32+ DIR64 (type 10), and skips ABSOLUTE padding entries. It validates every
+block and target before changing the image, rejects unsupported relocation types, and
+prevents relocation targets from overwriting the relocation directory itself.
+
+This does not allocate executable memory, load imports, invoke TLS callbacks, or start
+the PE. Images without a relocation directory cannot be rebased by this helper. The
+code remains uncompiled and untested on Xbox; UWP restrictions still apply.
