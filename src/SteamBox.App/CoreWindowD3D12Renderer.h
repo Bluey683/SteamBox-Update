@@ -1,7 +1,7 @@
 #pragma once
 
 #include <d3d12.h>
-#include <dxgi1_3.h>
+#include <dxgi1_4.h>
 #include <winrt/Windows.UI.Core.h>
 #include <winrt/base.h>
 
@@ -20,7 +20,7 @@ namespace steambox::graphics
         CoreWindowD3D12Renderer& operator=(CoreWindowD3D12Renderer const&) = delete;
         ~CoreWindowD3D12Renderer();
 
-        bool Initialize(Windows::UI::Core::CoreWindow const& window) noexcept;
+        bool Initialize(winrt::Windows::UI::Core::CoreWindow const& window) noexcept;
         bool Resize() noexcept;
         bool Render() noexcept;
         HRESULT LastError() const noexcept { return m_lastError; }
