@@ -38,6 +38,7 @@ namespace steambox::abi
         for (std::uint16_t i = 0; i < argumentCount; ++i)
         {
             arguments[i].kind = argumentKinds[i];
+            arguments[i].guestLocation = GetX86ArgumentLocation(guest, i);
             if (i == 0) arguments[i].hostLocation = X64ArgumentLocation::RCX;
             else if (i == 1) arguments[i].hostLocation = X64ArgumentLocation::RDX;
             else if (i == 2) arguments[i].hostLocation = X64ArgumentLocation::R8;
