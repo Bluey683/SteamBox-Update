@@ -95,6 +95,14 @@ See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox 
 - The registry does **not** load Windows DLLs, call `LoadLibrary`/`GetProcAddress`, or implement Win32 APIs by itself. Only addresses supplied by the runtime are eligible.
 - No `KERNEL32.dll`, `USER32.dll`, `ADVAPI32.dll`, or `SHELL32.dll` functions are registered by default. Each shim must be implemented and validated for the Xbox UWP environment before use.
 
+### Initial KERNEL32 memory and error shims
+
+- `src/SteamBox.App/Kernel32MemoryShims.h/.cpp` adds opt-in wrappers for `GetProcessHeap`, `HeapAlloc`, `HeapFree`, `HeapReAlloc`, `HeapSize`, `GetLastError`, and `SetLastError`.
+- Register them with `steambox::win32::RegisterKernel32MemoryShims(registry)`; the resulting addresses can be used by the PE import resolver.
+- Heap flags are deliberately restricted to `HEAP_ZERO_MEMORY` for allocation/reallocation and zero for free/size.
+- **x64 only:** these are native x64 ABI entry points, not x86 guest thunks. The wrappers use the app's process heap; they do not isolate game memory.
+- This is a small initial compatibility subset. Availability and behavior of the underlying heap APIs in the Xbox AppContainer must be verified on-device. No file, virtual-memory, process, or thread APIs are implemented yet.
+
 ### Mod loaders
 
 - **BepInEx:** planned per-game investigation for Unity Mono, Unity IL2CPP, and supported .NET-based games.
