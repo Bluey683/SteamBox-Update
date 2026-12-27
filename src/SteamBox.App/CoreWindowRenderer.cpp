@@ -449,6 +449,7 @@ namespace steambox::graphics
         m_renderTarget = nullptr;
         m_d2dTarget = nullptr;
         m_overlayBrush = nullptr;
+        m_textBrush = nullptr;
         m_textFormat = nullptr;
         m_writeFactory = nullptr;
         m_d2dFactory = nullptr;
