@@ -1,4 +1,5 @@
 #include "PEImportResolver.h"
+#include "PEImports.h"
 #include <vector>
 
 namespace steambox::pe {
