@@ -19,6 +19,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     steambox::graphics::CoreWindowRenderer m_renderer;
     steambox::graphics::CoreWindowD3D12Renderer m_renderer12;
     bool m_usingD3D12{ false };
+    bool m_rendererReady{ false };
 
     void Initialize(CoreApplicationView const&) {}
 
@@ -31,6 +32,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
             if (m_renderer12.Initialize(m_window))
             {
                 m_usingD3D12 = true;
+                m_rendererReady = true;
                 OutputDebugStringW(L"SteamBox: D3D12 renderer initialized.\n");
             }
             else
@@ -45,6 +47,8 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
 
         m_window.SizeChanged([this](auto const&, auto const&)
         {
+            if (!m_rendererReady)
+                return;
             if (m_usingD3D12)
                 m_renderer12.Resize();
             else
@@ -74,10 +78,13 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         {
             m_window.Dispatcher().ProcessEvents(
                 CoreProcessEventsOption::ProcessOneAndAllPending);
-            if (m_usingD3D12)
-                m_renderer12.Render();
-            else
-                m_renderer.Render();
+            if (m_rendererReady)
+            {
+                if (m_usingD3D12)
+                    m_renderer12.Render();
+                else
+                    m_renderer.Render();
+            }
         }
     }
 
