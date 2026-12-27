@@ -106,6 +106,28 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     void Load(hstring const&)
     {
         InitializeUserProfileAsync();
+        ScanSteamGames();
+    }
+
+    void ScanSteamGames()
+    {
+        const auto localPath = Windows::Storage::ApplicationData::Current().LocalFolder().Path();
+        const auto scan = steambox::steam::ScanCommonLibrary(std::wstring(localPath.c_str()));
+        if (!scan.directoryFound)
+        {
+            steambox::diagnostics::Info(L"Steam game folder not found in app-local storage: Steam\\SteamClient\\steamapps\\common");
+            return;
+        }
+
+        wchar_t summary[256]{};
+        swprintf_s(summary, L"Steam library scan found %zu game folder(s).\n", scan.games.size());
+        OutputDebugStringW(summary);
+        for (const auto& game : scan.games)
+        {
+            const std::wstring line = L"Steam game: " + game.name +
+                (game.hasExecutable ? L" [EXE found]\n" : L" [EXE not found]\n");
+            OutputDebugStringW(line.c_str());
+        }
     }
 
     static bool IsPressed(GamepadButtons buttons, GamepadButtons button) noexcept
