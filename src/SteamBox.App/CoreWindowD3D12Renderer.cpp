@@ -22,8 +22,51 @@ namespace steambox::graphics
             return false;
         }
 
-        m_lastError = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0,
-            __uuidof(ID3D12Device), m_device.put_void());
+        com_ptr<IDXGIFactory2> factory;
+        m_lastError = CreateDXGIFactory2(0, __uuidof(IDXGIFactory2), factory.put_void());
+        if (FAILED(m_lastError))
+        {
+            Reset();
+            return false;
+        }
+
+        // D3D12 devices do not expose IDXGIDevice. Enumerate DXGI adapters
+        // directly and create the D3D12 device on the first usable hardware adapter.
+        for (UINT adapterIndex = 0; ; ++adapterIndex)
+        {
+            com_ptr<IDXGIAdapter1> adapter;
+            const HRESULT enumResult = factory->EnumAdapters1(adapterIndex, adapter.put());
+            if (enumResult == DXGI_ERROR_NOT_FOUND)
+                break;
+            if (FAILED(enumResult))
+            {
+                m_lastError = enumResult;
+                Reset();
+                return false;
+            }
+
+            DXGI_ADAPTER_DESC1 adapterDesc{};
+            m_lastError = adapter->GetDesc1(&adapterDesc);
+            if (FAILED(m_lastError))
+            {
+                Reset();
+                return false;
+            }
+            if ((adapterDesc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0)
+                continue;
+
+            m_lastError = D3D12CreateDevice(adapter.get(), D3D_FEATURE_LEVEL_11_0,
+                __uuidof(ID3D12Device), m_device.put_void());
+            if (SUCCEEDED(m_lastError))
+                break;
+        }
+
+        if (!m_device)
+        {
+            // Let DXGI choose its default adapter as a final fallback.
+            m_lastError = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0,
+                __uuidof(ID3D12Device), m_device.put_void());
+        }
         if (FAILED(m_lastError))
         {
             Reset();
@@ -36,30 +79,6 @@ namespace steambox::graphics
         queueDesc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
         m_lastError = m_device->CreateCommandQueue(&queueDesc,
             __uuidof(ID3D12CommandQueue), m_queue.put_void());
-        if (FAILED(m_lastError))
-        {
-            Reset();
-            return false;
-        }
-
-        com_ptr<IDXGIDevice> dxgiDevice;
-        m_lastError = m_device->QueryInterface(__uuidof(IDXGIDevice), dxgiDevice.put_void());
-        if (FAILED(m_lastError))
-        {
-            Reset();
-            return false;
-        }
-
-        com_ptr<IDXGIAdapter> adapter;
-        m_lastError = dxgiDevice->GetAdapter(adapter.put());
-        if (FAILED(m_lastError))
-        {
-            Reset();
-            return false;
-        }
-
-        com_ptr<IDXGIFactory2> factory;
-        m_lastError = adapter->GetParent(__uuidof(IDXGIFactory2), factory.put_void());
         if (FAILED(m_lastError))
         {
             Reset();
@@ -249,7 +268,8 @@ namespace steambox::graphics
 
     bool CoreWindowD3D12Renderer::Render() noexcept
     {
-        if (!m_swapChain || !m_queue || !m_commandList || !m_rtvHeap)
+        if (!m_swapChain || !m_queue || !m_commandList || !m_rtvHeap ||
+            !m_fence || !m_frames[0].backBuffer || !m_frames[1].backBuffer)
         {
             m_lastError = E_FAIL;
             return false;
@@ -310,12 +330,14 @@ namespace steambox::graphics
 
         ID3D12CommandList* lists[]{ m_commandList.get() };
         m_queue->ExecuteCommandLists(1, lists);
-        m_lastError = m_swapChain->Present(1, 0);
+        // Signal completion for this allocator before Present so the frame's
+        // resources remain tracked even if presentation reports device loss.
+        frame.fenceValue = m_nextFenceValue++;
+        m_lastError = m_queue->Signal(m_fence.get(), frame.fenceValue);
         if (FAILED(m_lastError))
             return false;
 
-        frame.fenceValue = m_nextFenceValue++;
-        m_lastError = m_queue->Signal(m_fence.get(), frame.fenceValue);
+        m_lastError = m_swapChain->Present(1, 0);
         return SUCCEEDED(m_lastError);
     }
 
