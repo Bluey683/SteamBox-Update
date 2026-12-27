@@ -1,4 +1,5 @@
 #include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.ApplicationModel.Core.h>
 #include <winrt/Windows.UI.Core.h>
 #include <winrt/Windows.System.h>
@@ -22,7 +23,7 @@ using namespace Windows::ApplicationModel::Core;
 using namespace Windows::UI::Core;
 using namespace Windows::Gaming::Input;
 
-struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
+struct SteamBoxView : implements<SteamBoxView, IFrameworkView>
 {
     CoreWindow m_window{ nullptr };
     bool m_running{ true };
@@ -275,7 +276,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     }
 };
 
-struct SteamBoxViewSource final : implements<SteamBoxViewSource, IFrameworkViewSource>
+struct SteamBoxViewSource : implements<SteamBoxViewSource, IFrameworkViewSource>
 {
     IFrameworkView CreateView()
     {
