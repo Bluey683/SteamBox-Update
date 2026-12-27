@@ -38,7 +38,7 @@ namespace steambox::graphics
 
         winrt::com_ptr<ID2D1Factory> m_d2dFactory;
         winrt::com_ptr<ID2D1RenderTarget> m_d2dTarget;
-        winrt::com_ptr<ID2D1SolidColorBrush> m_overlayBrush;
+        winrt::com_ptr<ID2D1SolidColorBrush> m_overlayBrush;\n        winrt::com_ptr<ID2D1SolidColorBrush> m_textBrush;
         winrt::com_ptr<IDWriteFactory> m_writeFactory;
         winrt::com_ptr<IDWriteTextFormat> m_textFormat;
         LARGE_INTEGER m_fpsLastCounter{};
