@@ -3,11 +3,13 @@
 #include <winrt/Windows.UI.Core.h>
 #include <winrt/Windows.System.h>
 #include <winrt/Windows.Gaming.Input.h>
+#include <winrt/Windows.Storage.h>
 #include <winrt/base.h>
 #include "CoreWindowRenderer.h"
 #include "CoreWindowD3D12Renderer.h"
 #include "DiagnosticLog.h"
 #include "PerformanceMonitor.h"
+#include "SteamGameLibrary.h"
 #include "../../tools/user-profile/UserProfile.h"
 #include <cwchar>
 #include <cstdint>
