@@ -21,9 +21,20 @@ The project will be rebuilt gradually, preserving credit to the original work wh
 
 Installing games depends on the Steam client and its required components working in the Xbox runtime environment. This has not yet been validated and is not a guaranteed feature.
 
+### Executable formats and architectures
+
+SteamBox will inspect Windows Portable Executable (PE) files and identify their format and target machine before attempting to launch a game.
+
+- **PE32 (32-bit / x86):** detect and evaluate 32-bit Windows executables.
+- **PE32+ (64-bit / commonly called PE64):** detect and evaluate 64-bit Windows executables.
+- **Machine type detection:** distinguish x86, x64 (AMD64), ARM, and ARM64 where present; PE32+ alone does not mean that a binary is x64.
+- **Compatibility checks:** report whether the executable architecture and its dependencies can run in the Xbox environment.
+
+The Xbox package is currently configured for x64. Supporting detection of PE32 or PE32+ does not automatically make every architecture executable: x86 games may need a compatible execution or translation layer, and ARM binaries are not assumed to be supported.
+
 ### Game engines and technologies
 
-Compatibility will be evaluated on a per-game basis, considering the game version, architecture, dependencies, and graphics APIs — not just the engine name.
+Compatibility will be evaluated on a per-game basis, considering the game version, executable format, architecture, dependencies, and graphics APIs — not just the engine name.
 
 **3D**
 - Unreal Engine 3, 4, and 5
@@ -33,6 +44,7 @@ Compatibility will be evaluated on a per-game basis, considering the game versio
 - Open 3D Engine (O3DE)
 - Source Engine
 - id Tech
+- Torque3D (including investigation of BeamNG.drive)
 
 **2D and cross-platform**
 - GameMaker
@@ -52,7 +64,7 @@ These engines are research targets, not a promise of universal compatibility.
 - Game library and management.
 - Storage and file management.
 - Logs and diagnostic reports.
-- Game architecture and dependency detection.
+- PE format, machine architecture, and dependency detection.
 - Compatibility testing per game and graphics API.
 
 ## Compatibility and limitations
@@ -70,10 +82,11 @@ Work will be divided into stages:
 1. Inspect and document the available original codebase.
 2. Define the architecture and limitations of the Xbox environment.
 3. Build a stable startup process and logging.
-4. Investigate Steam functionality.
-5. Implement library management and game installation, if technically feasible.
-6. Test representative games from each engine.
-7. Improve compatibility, interface, and performance based on test results.
+4. Implement PE format and machine architecture detection.
+5. Investigate Steam functionality.
+6. Implement library management and game installation, if technically feasible.
+7. Test representative games from each engine and executable architecture.
+8. Improve compatibility, interface, and performance based on test results.
 
 ## Contributions and testing
 
@@ -82,7 +95,8 @@ Whenever possible, test reports should include:
 - Xbox model and system version.
 - SteamBox version.
 - Game name and version.
-- Engine and architecture (x86 or x64).
+- Engine and executable format (PE32 or PE32+).
+- Machine architecture (x86, x64, ARM, or ARM64).
 - Graphics API used.
 - Complete logs and steps to reproduce the issue.
 
