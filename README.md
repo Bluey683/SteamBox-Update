@@ -239,3 +239,10 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - The project links `d3d11.lib` and `dxgi.lib`.
 - **Current scope:** this displays a full-CoreWindow background frame. It does not yet composite virtual HWND surfaces, transfer a game's framebuffer, implement DirectX translation, or prove that arbitrary PC games can render. Device creation and swap-chain support must be compiled and verified on the target Xbox/Dev Mode environment.
 
+
+### D3D11 texture presentation path
+
+- `CoreWindowRenderer::PresentTexture` accepts a caller-owned `ID3D11ShaderResourceView`, a source rectangle in texture pixels, and a destination rectangle in swap-chain pixels.
+- A small D3D11 shader samples the supplied texture; the destination is rendered as a viewport and the remaining surface is cleared to the SteamBox background.
+- The method validates source and destination bounds and releases the SRV binding after drawing.
+- This is the host-side texture presentation interface. It does **not** create a game framebuffer, capture another process, translate DirectX/Vulkan/OpenGL, or provide a guest-to-host shared texture bridge. The game/runtime backend must supply a valid texture created on the same D3D11 device (or copy it through an explicitly supported interop path). Shader compilation and Xbox validation remain outstanding.
