@@ -25,15 +25,9 @@ struct UserProfilePaths {
     std::filesystem::path videos;
 };
 
-struct UserProfileResult {
-    bool success{false};
-    UserProfilePaths paths;
-    std::wstring error;
-};
-
 #ifdef _WIN32
-winrt::Windows::Foundation::IAsyncOperation<UserProfileResult>
-CreateXboxUserProfileAsync();
+winrt::Windows::Foundation::IAsyncAction
+CreateXboxUserProfileAsync(UserProfilePaths& output, std::wstring& error);
 #endif
 
 bool CreateUserProfile(const std::filesystem::path& writable_app_root,
