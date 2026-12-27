@@ -42,6 +42,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         }
         else
         {
+            m_rendererReady = true;
             OutputDebugStringW(L"SteamBox: D3D11 renderer initialized.\n");
         }
 
