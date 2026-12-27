@@ -76,15 +76,16 @@ Compatibility will be evaluated on a per-game basis, considering the game versio
 
 These engines are research targets, not a promise of universal compatibility.
 
-### User profiles
+### Windows-compatible UserProfile
 
-- Local profiles with display names and optional avatars.
-- Separate interface, accessibility, and controller preferences.
-- Per-game launch options, compatibility notes, and mod-loader settings.
-- Profile validation, safe backups, and explicit delete confirmation.
-- Steam credentials and Xbox account identity remain separate and are never stored in profile files.
+- A Windows-style per-user directory tree for games that expect `USERPROFILE`, `AppData\Local`, `AppData\LocalLow`, `AppData\Roaming`, `Documents`, `Saved Games`, `Desktop`, and other known folders.
+- Map these paths into SteamBox's writable package storage instead of assuming access to the real Xbox/Windows user profile.
+- Provide compatible environment variables and, if technically possible, known-folder/path translation.
+- Create directories before launching games and keep per-game data in the expected locations.
 
-See [User Profile design](docs/USER-PROFILE.md). Profile management is planned; it is not yet implemented in the launcher.
+This is a compatibility directory layout, **not** a player selector or a real Windows account. Xbox UWP filesystem and API restrictions mean the mapping must be validated on-console; creating folders alone does not guarantee every game can use them.
+
+See [Windows-compatible UserProfile design](docs/USER-PROFILE.md). The implementation is not yet present.
 
 ### Mod loaders
 
