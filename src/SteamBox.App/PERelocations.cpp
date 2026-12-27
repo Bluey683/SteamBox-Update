@@ -62,6 +62,9 @@ bool ValidateBlocks(const std::uint8_t* p, std::size_t size, const ImageInfo& im
             const std::size_t width = image.format == Format::PE32 ? 4 : 8;
             if (target > image.size_of_image || width > image.size_of_image - target ||
                 target > size || width > size - static_cast<std::size_t>(target)) return false;
+            const std::uint64_t relocationStart = image.base_relocation_rva;
+            const std::uint64_t relocationEnd = relocationStart + image.base_relocation_size;
+            if (target < relocationEnd && relocationStart < target + width) return false;
             if (count != UINT32_MAX) ++count;
         }
         cursor += blockSize;
