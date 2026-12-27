@@ -1,4 +1,5 @@
 #include "CoreWindowRenderer.h"
+#include "DiagnosticLog.h"
 
 #include <array>
 #include <d3dcompiler.h>
@@ -40,6 +41,7 @@ namespace steambox::graphics
         }
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -48,6 +50,7 @@ namespace steambox::graphics
         m_lastError = m_device->QueryInterface(__uuidof(IDXGIDevice), dxgiDevice.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -56,6 +59,7 @@ namespace steambox::graphics
         m_lastError = dxgiDevice->GetAdapter(adapter.put());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -64,6 +68,7 @@ namespace steambox::graphics
         m_lastError = adapter->GetParent(__uuidof(IDXGIFactory2), factory.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -86,12 +91,14 @@ namespace steambox::graphics
             get_unknown(window), &desc, nullptr, m_swapChain.put());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
 
         if (!CreateRenderTarget() || !CreateTexturePipeline())
         {
+            steambox::diagnostics::Error(L"D3D11 render target / shader pipeline", m_lastError);
             Reset();
             return false;
         }
