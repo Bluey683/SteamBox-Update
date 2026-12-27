@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 Add-Type -AssemblyName System.Drawing
 
-$assets = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..\Assets"))
+$assets = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..\src\SteamBox.App\Assets"))
 New-Item -ItemType Directory -Force -Path $assets | Out-Null
 
 function New-SteamBoxLogo {
