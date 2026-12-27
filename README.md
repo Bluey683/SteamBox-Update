@@ -89,6 +89,13 @@ See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox 
 
 
 
+### x86-to-x64 thunk planning
+
+- `src/SteamBox.App/X86ThunkPlan.h/.cpp` builds a per-signature marshalling plan from x86 calling-convention metadata to the Windows x64 argument locations (RCX, RDX, R8, R9, then stack).
+- The first supported value classes are 32-bit integers and 32-bit guest pointers. Floating-point values, aggregates, vector arguments, hidden return buffers, and variadic signatures other than cdecl are rejected.
+- The plan records guest stack cleanup rules and the x64 shadow-space/stack layout. Callers must still provide a safe guest-memory reader, pointer translation, register/context handling, return-value conversion, and executable-code backend.
+- **This does not emit machine code or execute x86 functions.** It is metadata for a future thunk backend; it does not make PE32 games runnable on Xbox. Compile and device validation are still required.
+
 ### x86 calling-convention call plans
 
 - `src/SteamBox.App/X86CallPlan.h/.cpp` adds metadata for x86 `cdecl`, `stdcall`, `thiscall`, and `fastcall` calls.
