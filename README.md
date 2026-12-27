@@ -224,7 +224,7 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - No claim of game, Steam client, BepInEx, arbitrary Win32 window, or x86 execution compatibility is made.
 
 
-### Fullscreen window presentation
+### Real CPU and GPU telemetry\n\n- `src/SteamBox.App/PerformanceMonitor.h/.cpp` samples actual SteamBox process CPU time with `GetProcessTimes`, normalized across the logical processor count. The first sample primes the counter; subsequent samples report a percentage.\n- GPU telemetry uses the hardware DXGI adapter and `IDXGIAdapter3::QueryVideoMemoryInfo` to report real local and non-local GPU memory usage and budget.\n- The app writes a one-second performance sample to the debugger output. These are measured host values, not simulated estimates.\n- **Important distinction:** DXGI video-memory usage is not GPU core/engine utilization. A supported Xbox UWP API for total GPU utilization is not established here, so SteamBox does not invent a GPU utilization percentage. GPU memory counters may also be unavailable on a given Xbox runtime/adapter.\n\n### Fullscreen window presentation
 
 - `src/SteamBox.App/WindowPresentation.h/.cpp` computes source/destination rectangles for presenting virtual Win32 windows inside the app's single Xbox `CoreWindow`.
 - Modes: `Fit` (preserve aspect ratio and letterbox/pillarbox), `Fill` (cover the screen and crop source edges), `Stretch` (fill the screen with possible distortion), and `IntegerFit` (integer scaling where possible).
