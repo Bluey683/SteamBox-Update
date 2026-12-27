@@ -4,6 +4,7 @@
 #include <array>
 #include <d3dcompiler.h>
 #include <cstdint>
+#include <cstdio>
 
 using namespace winrt;
 using namespace Windows::UI::Core;
@@ -102,6 +103,21 @@ namespace steambox::graphics
             Reset();
             return false;
         }
+        D2D1_FACTORY_OPTIONS d2dOptions{};
+        m_lastError = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,
+            __uuidof(ID2D1Factory), &d2dOptions, m_d2dFactory.put_void());
+        if (FAILED(m_lastError)) return false;
+        m_lastError = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,
+            __uuidof(IDWriteFactory), m_writeFactory.put_void());
+        if (FAILED(m_lastError)) return false;
+        m_lastError = m_writeFactory->CreateTextFormat(L"Segoe UI", nullptr,
+            DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_STYLE_NORMAL,
+            DWRITE_FONT_STRETCH_NORMAL, 22.0f, L"en-US", m_textFormat.put());
+        if (FAILED(m_lastError)) return false;
+        m_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+        m_textFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        if (!CreateFpsOverlayTarget()) return false;
+        QueryPerformanceFrequency(&m_fpsFrequency);
         return true;
     }
 
@@ -139,7 +155,8 @@ namespace steambox::graphics
             DXGI_FORMAT_UNKNOWN, 0);
         if (FAILED(m_lastError))
             return false;
-        return CreateRenderTarget();
+        if (!CreateRenderTarget()) return false;
+        return CreateFpsOverlayTarget();
     }
 
 
@@ -210,6 +227,74 @@ namespace steambox::graphics
         samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
         m_lastError = m_device->CreateSamplerState(&samplerDesc, m_sampler.put());
         return SUCCEEDED(m_lastError);
+    }
+
+
+    bool CoreWindowRenderer::CreateFpsOverlayTarget() noexcept
+    {
+        m_d2dTarget = nullptr;
+        m_overlayBrush = nullptr;
+        if (!m_swapChain || !m_d2dFactory || !m_writeFactory || !m_textFormat)
+            return false;
+
+        com_ptr<IDXGISurface> surface;
+        m_lastError = m_swapChain->GetBuffer(0, __uuidof(IDXGISurface), surface.put_void());
+        if (FAILED(m_lastError)) return false;
+
+        D2D1_RENDER_TARGET_PROPERTIES properties = D2D1::RenderTargetProperties(
+            D2D1_RENDER_TARGET_TYPE_DEFAULT,
+            D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+        m_lastError = m_d2dFactory->CreateDxgiSurfaceRenderTarget(
+            surface.get(), &properties, m_d2dTarget.put());
+        if (FAILED(m_lastError)) return false;
+
+        m_lastError = m_d2dTarget->CreateSolidColorBrush(
+            D2D1::ColorF(0.05f, 0.05f, 0.05f, 0.82f), m_overlayBrush.put());
+        return SUCCEEDED(m_lastError);
+    }
+
+    void CoreWindowRenderer::UpdateFpsCounter() noexcept
+    {
+        LARGE_INTEGER now{};
+        if (!QueryPerformanceCounter(&now)) return;
+        if (m_fpsFrequency.QuadPart == 0)
+            QueryPerformanceFrequency(&m_fpsFrequency);
+        if (m_fpsLastCounter.QuadPart == 0)
+        {
+            m_fpsLastCounter = now;
+            return;
+        }
+
+        ++m_fpsFrameCount;
+        const double elapsed = static_cast<double>(now.QuadPart - m_fpsLastCounter.QuadPart) /
+            static_cast<double>(m_fpsFrequency.QuadPart);
+        if (elapsed >= 0.5)
+        {
+            m_fps = static_cast<float>(m_fpsFrameCount / elapsed);
+            m_fpsFrameCount = 0;
+            m_fpsLastCounter = now;
+        }
+    }
+
+    void CoreWindowRenderer::DrawFpsOverlay() noexcept
+    {
+        if (!m_d2dTarget || !m_overlayBrush || !m_textFormat) return;
+        wchar_t label[64]{};
+        swprintf_s(label, L"FPS  %.0f", m_fps);
+
+        m_d2dTarget->BeginDraw();
+        const D2D1_RECT_F panel = D2D1::RectF(18.0f, 18.0f, 164.0f, 62.0f);
+        m_d2dTarget->FillRectangle(panel, m_overlayBrush.get());
+        const D2D1_RECT_F text = D2D1::RectF(28.0f, 23.0f, 154.0f, 57.0f);
+        m_d2dTarget->DrawText(label, static_cast<UINT32>(wcslen(label)),
+            m_textFormat.get(), text, m_overlayBrush.get());
+        const HRESULT drawResult = m_d2dTarget->EndDraw();
+        if (FAILED(drawResult))
+        {
+            m_lastError = drawResult;
+            m_d2dTarget = nullptr;
+            m_overlayBrush = nullptr;
+        }
     }
 
     bool CoreWindowRenderer::PresentTexture(ID3D11ShaderResourceView* texture,
@@ -308,6 +393,8 @@ namespace steambox::graphics
         ID3D11RenderTargetView* target = m_renderTarget.get();
         m_context->OMSetRenderTargets(1, &target, nullptr);
         m_context->ClearRenderTargetView(target, background);
+        UpdateFpsCounter();
+        DrawFpsOverlay();
         m_lastError = m_swapChain->Present(1, 0);
         return SUCCEEDED(m_lastError);
     }
@@ -320,6 +407,11 @@ namespace steambox::graphics
             m_context->Flush();
         }
         m_renderTarget = nullptr;
+        m_d2dTarget = nullptr;
+        m_overlayBrush = nullptr;
+        m_textFormat = nullptr;
+        m_writeFactory = nullptr;
+        m_d2dFactory = nullptr;
         m_uvConstants = nullptr;
         m_sampler = nullptr;
         m_pixelShader = nullptr;
