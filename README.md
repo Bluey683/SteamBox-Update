@@ -88,6 +88,14 @@ This is a compatibility directory layout, **not** a player selector or a real Wi
 See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox UWP runtime helper](tools/user-profile/README.md). An initial Xbox-specific helper is present, but it is not yet integrated into SteamBox's app/game launcher or tested on a console.
 
 
+
+### x86 calling-convention call plans
+
+- `src/SteamBox.App/X86CallPlan.h/.cpp` adds metadata for x86 `cdecl`, `stdcall`, `thiscall`, and `fastcall` calls.
+- Describes register argument locations (ECX/EDX), number of stack arguments, stack byte count, and caller-versus-callee stack cleanup.
+- Variadic signatures are accepted only as `cdecl`; argument counts are bounded to avoid stack-size overflow.
+- This is a planning helper, not an executable thunk or CPU emulator. The simplified register assignment does not inspect argument types and must be refined for real compiler-specific ABI edge cases before running games.
+
 ### Guest ABI classification
 
 - `src/SteamBox.App/GuestAbi.h/.cpp` classifies validated PE images by format and COFF machine type.
