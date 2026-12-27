@@ -6,6 +6,7 @@
 #include <winrt/base.h>
 #include "CoreWindowRenderer.h"
 #include "CoreWindowD3D12Renderer.h"
+#include "DiagnosticLog.h"
 
 using namespace winrt;
 using namespace Windows::ApplicationModel::Core;
@@ -51,9 +52,12 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
             if (!m_rendererReady)
                 return;
             if (m_usingD3D12)
-                m_renderer12.Resize();
-            else
-                m_renderer.Resize();
+            {
+                if (!m_renderer12.Resize())
+                    steambox::diagnostics::Error(L"D3D12 resize", m_renderer12.LastError());
+            }
+            else if (!m_renderer.Resize())
+                steambox::diagnostics::Error(L"D3D11 resize", m_renderer.LastError());
         });
 
         m_window.Closed([this](auto const&, auto const&)
@@ -82,9 +86,18 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
             if (m_rendererReady)
             {
                 if (m_usingD3D12)
-                    m_renderer12.Render();
-                else
-                    m_renderer.Render();
+                {
+                    if (!m_renderer12.Render())
+                    {
+                        steambox::diagnostics::Error(L"D3D12 frame render", m_renderer12.LastError());
+                        m_rendererReady = false;
+                    }
+                }
+                else if (!m_renderer.Render())
+                {
+                    steambox::diagnostics::Error(L"D3D11 frame render", m_renderer.LastError());
+                    m_rendererReady = false;
+                }
             }
         }
     }
