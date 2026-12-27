@@ -9,9 +9,9 @@ Initial native UWP application entry point for Xbox.
 
 ## Build status
 
-This is the first application skeleton. It has not yet been compiled or tested on an Xbox. The project packaging/signing configuration and logo assets still need to be completed for an installable APPX/MSIX package.
+This is an experimental application shell. A complete compile, package/signing flow, and Xbox runtime test are still outstanding. Generate the manifest logo assets with tools/package/GenerateAssets.ps1 before packaging.
 
-The app currently activates a CoreWindow and pumps its dispatcher. Rendering, controller navigation, game launching, and runtime services are subsequent modules.
+The app activates a CoreWindow, renders a D3D11 shell menu with an FPS counter, polls the first connected Xbox Gamepad for D-pad/A navigation, initializes the Xbox-local UserProfile, and samples host performance diagnostics. The menu is only a shell: game library and Steam launching are not connected.
 
 ## JIT memory foundation
 
@@ -96,3 +96,12 @@ must fit in 32 bits; PE32+ uses 64-bit entries.
 This does not call LoadLibrary/GetProcAddress, load arbitrary DLLs, or make missing
 Win32 APIs available on Xbox. SteamBox still needs concrete API shims, ABI adaptation,
 and actual Xbox testing. The module is not yet compiled or runtime-validated.
+
+
+## Xbox shell integration
+
+- `App.cpp` starts UserProfile initialization asynchronously from the app load event.
+- The helper at `tools/user-profile/UserProfile.cpp` creates the profile folders inside the app's writable LocalFolder and configures process environment variables.
+- D-pad Up/Down changes the selected shell entry; A logs the selected action.
+- The D3D11 backend draws the shell menu. The optional D3D12 fallback currently clears and presents a background only.
+- Build and package preparation instructions are maintained in the repository-root `BUILD.md`.
