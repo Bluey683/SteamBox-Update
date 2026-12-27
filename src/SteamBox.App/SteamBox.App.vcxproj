@@ -24,6 +24,6 @@
   <ItemGroup>
     <ClInclude Include="GuestAbi.h" /><ClInclude Include="X86ThunkPlan.h" /><ClInclude Include="X86CallPlan.h" /><ClInclude Include="JitRuntime.h" /><ClInclude Include="X86Decoder.h" /><ClInclude Include="PEImageInfo.h" /><ClInclude Include="PEImageLayout.h" /><ClInclude Include="PEImports.h" /><ClInclude Include="PERelocations.h" /><ClInclude Include="PEImportResolver.h" /><ClInclude Include="Win32ApiRegistry.h" /><ClInclude Include="Kernel32MemoryShims.h" /><ClInclude Include="WinRTRuntime.h" /><ClInclude Include="WindowRegistry.h" />
   </ItemGroup>
-  <ItemGroup><None Include="..\..\..\Package.appxmanifest" /></ItemGroup>
+  <ItemGroup><None Include="..\..\Package.appxmanifest" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
