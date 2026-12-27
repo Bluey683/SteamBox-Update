@@ -6,7 +6,7 @@ add_library(steambox_user_profile STATIC
     UserProfile.h
 )
 
-target_compile_features(steambox_user_profile PUBLIC cxx_std_17)
+target_compile_features(steambox_user_profile PUBLIC cxx_std_20)
 target_include_directories(steambox_user_profile PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 if(MSVC)
