@@ -43,7 +43,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         while (m_running)
         {
             m_window.Dispatcher().ProcessEvents(
-                CoreProcessEventsOption::ProcessAllIfPresent);
+                CoreProcessEventsOption::ProcessOneAndAllPending);
         }
     }
 
