@@ -8,7 +8,7 @@ The profile is shared by compatible apps, Steam, games launched through or outsi
 
 The Xbox/UWP entry point obtains the package's private writable storage directory through:
 
-\`ApplicationData::Current().LocalFolder()\`
+`ApplicationData::Current().LocalFolder()`
 
 It then creates the profile using the UWP Windows.Storage APIs. No drive letter or desktop Windows user directory is hard-coded.
 
