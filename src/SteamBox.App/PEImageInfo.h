@@ -14,6 +14,9 @@ struct ImageInfo {
     std::uint32_t section_table_offset{0};
     std::uint32_t size_of_image{0};
     std::uint32_t size_of_headers{0};
+    std::uint64_t preferred_image_base{0};
+    std::uint32_t base_relocation_rva{0};
+    std::uint32_t base_relocation_size{0};
     bool valid{false};
 };
 
