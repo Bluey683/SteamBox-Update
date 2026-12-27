@@ -307,6 +307,11 @@ namespace steambox::graphics
 
     void CoreWindowRenderer::Reset() noexcept
     {
+        if (m_context)
+        {
+            m_context->ClearState();
+            m_context->Flush();
+        }
         m_renderTarget = nullptr;
         m_uvConstants = nullptr;
         m_sampler = nullptr;
