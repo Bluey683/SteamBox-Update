@@ -1,6 +1,7 @@
 #include "WindowRegistry.h"
 
 #include <limits>
+#include <utility>
 
 namespace steambox::win32
 {
