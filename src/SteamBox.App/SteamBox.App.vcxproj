@@ -29,6 +29,6 @@
       <AdditionalOptions>/winrt /metadata_dir &quot;$(WindowsSdkDir)UnionMetadata\$(WindowsTargetPlatformVersion)&quot; %(AdditionalOptions)</AdditionalOptions>
     </Midl>
   </ItemGroup>
-  <ItemGroup><None Include="..\..\Package.appxmanifest" /></ItemGroup>
+  <ItemGroup><AppxManifest Include="..\..\Package.appxmanifest" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
