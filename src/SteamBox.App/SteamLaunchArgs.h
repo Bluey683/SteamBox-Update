@@ -8,6 +8,8 @@ namespace steambox::steam
     // Requested Steam client option tokens. Their support is client-version dependent.
     inline constexpr wchar_t NoCacheArgument[] = L"-nocache";
     inline constexpr wchar_t NoVerifyFilesArgument[] = L"-noverifyfiles";
+    inline constexpr wchar_t BigPictureArgument[] = L"-bigpicture";
+
     // Stores Steam client arguments as individual tokens. This helper does not
     // start Steam or interpret arguments as shell commands.
     class SteamLaunchArgs final
