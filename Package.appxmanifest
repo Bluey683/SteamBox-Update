@@ -2,13 +2,18 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
-  IgnorableNamespaces="uap">
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  IgnorableNamespaces="uap mp">
 
   <Identity
     Name="SteamBox"
     Publisher="CN=SteamBox"
     Version="1.0.0.0"
     ProcessorArchitecture="x64" />
+
+  <mp:PhoneIdentity
+    PhoneProductId="8b3f7c21-6d4a-4e92-a105-7c2f9b6e31d8"
+    PhonePublisherId="00000000-0000-0000-0000-000000000000" />
 
   <Properties>
     <DisplayName>SteamBox</DisplayName>
