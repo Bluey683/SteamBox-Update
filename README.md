@@ -87,6 +87,15 @@ This is a compatibility directory layout, **not** a player selector or a real Wi
 
 See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox UWP runtime helper](tools/user-profile/README.md). An initial Xbox-specific helper is present, but it is not yet integrated into SteamBox's app/game launcher or tested on a console.
 
+
+### Guest ABI classification
+
+- `src/SteamBox.App/GuestAbi.h/.cpp` classifies validated PE images by format and COFF machine type.
+- PE32+ x64 is identified as the Windows x64 ABI family (8-byte pointers, 16-byte stack alignment) and marked as native-host-callable at the ABI level only.
+- PE32 x86 is marked as requiring an x86 translator/thunk layer. The code deliberately does not guess whether an individual function uses cdecl, stdcall, thiscall, or fastcall; that convention must come from explicit per-function metadata.
+- ARM/ARM64 and mismatched PE format/machine combinations are not treated as supported.
+- This is metadata/classification only. It does not generate call stubs, translate instructions, switch CPU modes, or make x86 code executable on Xbox. The existing import shims remain native x64 entry points until a real guest-call bridge is implemented and tested.
+
 ### Win32 API shim registry
 
 - `src/SteamBox.App/Win32ApiRegistry.h/.cpp` provides an explicit allowlist for guest-callable compatibility shims.
