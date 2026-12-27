@@ -19,10 +19,10 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ItemDefinitionGroup><ClCompile><WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><LanguageStandard>stdcpp20</LanguageStandard><PrecompiledHeader>NotUsing</PrecompiledHeader><ConformanceMode>true</ConformanceMode></ClCompile><Link><SubSystem>Windows</SubSystem><AdditionalDependencies>runtimeobject.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="App.cpp" /><ClCompile Include="JitRuntime.cpp" /><ClCompile Include="X86Decoder.cpp" /><ClCompile Include="PEImageInfo.cpp" /><ClCompile Include="PEImageLayout.cpp" /><ClCompile Include="PEImports.cpp" /><ClCompile Include="PERelocations.cpp" /><ClCompile Include="PEImportResolver.cpp" /><ClCompile Include="Win32ApiRegistry.cpp" /><ClCompile Include="Kernel32MemoryShims.cpp" /><ClCompile Include="WinRTRuntime.cpp" /><ClCompile Include="WindowRegistry.cpp" />
+    <ClCompile Include="App.cpp" /><ClCompile Include="GuestAbi.cpp" /><ClCompile Include="JitRuntime.cpp" /><ClCompile Include="X86Decoder.cpp" /><ClCompile Include="PEImageInfo.cpp" /><ClCompile Include="PEImageLayout.cpp" /><ClCompile Include="PEImports.cpp" /><ClCompile Include="PERelocations.cpp" /><ClCompile Include="PEImportResolver.cpp" /><ClCompile Include="Win32ApiRegistry.cpp" /><ClCompile Include="Kernel32MemoryShims.cpp" /><ClCompile Include="WinRTRuntime.cpp" /><ClCompile Include="WindowRegistry.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="JitRuntime.h" /><ClInclude Include="X86Decoder.h" /><ClInclude Include="PEImageInfo.h" /><ClInclude Include="PEImageLayout.h" /><ClInclude Include="PEImports.h" /><ClInclude Include="PERelocations.h" /><ClInclude Include="PEImportResolver.h" /><ClInclude Include="Win32ApiRegistry.h" /><ClInclude Include="Kernel32MemoryShims.h" /><ClInclude Include="WinRTRuntime.h" /><ClInclude Include="WindowRegistry.h" />
+    <ClInclude Include="GuestAbi.h" /><ClInclude Include="JitRuntime.h" /><ClInclude Include="X86Decoder.h" /><ClInclude Include="PEImageInfo.h" /><ClInclude Include="PEImageLayout.h" /><ClInclude Include="PEImports.h" /><ClInclude Include="PERelocations.h" /><ClInclude Include="PEImportResolver.h" /><ClInclude Include="Win32ApiRegistry.h" /><ClInclude Include="Kernel32MemoryShims.h" /><ClInclude Include="WinRTRuntime.h" /><ClInclude Include="WindowRegistry.h" />
   </ItemGroup>
   <ItemGroup><None Include="..\..\..\Package.appxmanifest" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
