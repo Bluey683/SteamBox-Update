@@ -2,7 +2,7 @@
 
 A rebuild and update of the Steam Box project for Xbox, originally associated with LeeHinze.
 
-> **Status: planning and reconstruction.** The items described in this README are project goals; they do not mean that features are already implemented or that all games will work.
+> **Status: planning and reconstruction.** The PE inspector utility is an initial standalone tool; it is not yet integrated into a game launcher, and the project does not claim that all games will work.
 
 ## Goal
 
@@ -23,14 +23,33 @@ Installing games depends on the Steam client and its required components working
 
 ### Executable formats and architectures
 
-SteamBox will inspect Windows Portable Executable (PE) files and identify their format and target machine before attempting to launch a game.
+SteamBox includes an initial standalone PE inspector at `tools/pe-inspector`. It reads Windows Portable Executable headers and reports:
 
-- **PE32 (32-bit / x86):** detect and evaluate 32-bit Windows executables.
-- **PE32+ (64-bit / commonly called PE64):** detect and evaluate 64-bit Windows executables.
-- **Machine type detection:** distinguish x86, x64 (AMD64), ARM, and ARM64 where present; PE32+ alone does not mean that a binary is x64.
-- **Compatibility checks:** report whether the executable architecture and its dependencies can run in the Xbox environment.
+- **PE32:** the 32-bit optional-header format.
+- **PE32+:** the 64-bit optional-header format (often informally called PE64).
+- **Machine type:** x86, x64 (AMD64), ARM, ARMv7 (ARMNT), and ARM64 where identified.
+- Invalid, truncated, or unsupported PE headers.
+
+PE32/PE32+ describes the optional-header format; the COFF machine field identifies the target architecture. The two must be checked together. Detection does not load or execute the file and does not prove Xbox compatibility. The inspector is not yet integrated into the SteamBox launcher.
 
 The Xbox package is currently configured for x64. Supporting detection of PE32 or PE32+ does not automatically make every architecture executable: x86 games may need a compatible execution or translation layer, and ARM binaries are not assumed to be supported.
+
+#### Build the PE inspector
+
+Requires CMake and a C++17 compiler.
+
+```sh
+cmake -S tools/pe-inspector -B build/pe-inspector
+cmake --build build/pe-inspector --config Release
+```
+
+Run it with a Windows executable or DLL path:
+
+```sh
+pe-inspector path/to/game.exe
+```
+
+The executable output location depends on the generator and build configuration.
 
 ### Game engines and technologies
 
@@ -82,7 +101,7 @@ Work will be divided into stages:
 1. Inspect and document the available original codebase.
 2. Define the architecture and limitations of the Xbox environment.
 3. Build a stable startup process and logging.
-4. Implement PE format and machine architecture detection.
+4. Integrate PE format and machine architecture detection into the launcher.
 5. Investigate Steam functionality.
 6. Implement library management and game installation, if technically feasible.
 7. Test representative games from each engine and executable architecture.
