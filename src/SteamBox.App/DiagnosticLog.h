@@ -27,14 +27,14 @@ namespace steambox::diagnostics
                 nullptr, 0, nullptr, nullptr);
             if (required > 1)
             {
-                std::string utf8(static_cast<size_t>(required), '\\0');
+                std::string utf8(static_cast<size_t>(required), '\0');
                 if (WideCharToMultiByte(CP_UTF8, 0, message, -1,
                     utf8.data(), required, nullptr, nullptr) > 0)
                 {
                     DWORD written{};
                     WriteFile(file, utf8.data(), static_cast<DWORD>(required - 1),
                         &written, nullptr);
-                    constexpr char newline = '\\n';
+                    constexpr char newline = '\n';
                     WriteFile(file, &newline, 1, &written, nullptr);
                 }
             }
