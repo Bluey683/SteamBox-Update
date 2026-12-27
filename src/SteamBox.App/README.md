@@ -82,3 +82,17 @@ prevents relocation targets from overwriting the relocation directory itself.
 This does not allocate executable memory, load imports, invoke TLS callbacks, or start
 the PE. Images without a relocation directory cannot be rebased by this helper. The
 code remains uncompiled and untested on Xbox; UWP restrictions still apply.
+
+## PE import resolver and IAT
+
+PEImportResolver.h/.cpp adds ResolveImports(). It reads import descriptors and thunk
+entries from the original PE file, asks a runtime-supplied callback to resolve each
+requested API, then stages and patches the Import Address Table in the laid-out image.
+The callback is the allowlist boundary: it should return only guest-callable thunk
+addresses implemented by SteamBox. Resolution is all-or-nothing; if a module or API is
+not supported, the function fails without applying staged IAT patches. PE32 addresses
+must fit in 32 bits; PE32+ uses 64-bit entries.
+
+This does not call LoadLibrary/GetProcAddress, load arbitrary DLLs, or make missing
+Win32 APIs available on Xbox. SteamBox still needs concrete API shims, ABI adaptation,
+and actual Xbox testing. The module is not yet compiled or runtime-validated.
