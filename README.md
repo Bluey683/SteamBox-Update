@@ -103,6 +103,14 @@ See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox 
 - **x64 only:** these are native x64 ABI entry points, not x86 guest thunks. The wrappers use the app's process heap; they do not isolate game memory.
 - Virtual-memory wrappers accept only reserve/commit allocation and release/decommit free operations. Protection flags are allowlisted and writable+executable pages are rejected (W^X). This remains a small compatibility subset: host API availability and AppContainer policy must be verified on-device. No file, process, or thread APIs are implemented yet.
 
+### WinRT runtime bridge
+
+- `src/SteamBox.App/WinRTRuntime.h/.cpp` adds opt-in native x64 ABI shims for `RoInitialize`, `RoUninitialize`, `RoGetActivationFactory`, `WindowsCreateString`, `WindowsDeleteString`, and `WindowsGetStringRawBuffer`.
+- Registers the exact `combase.dll` and WinRT API-set module names used by these core activation/string functions. The PE import resolver does not implement general API-set forwarding; other contract DLLs still need explicit handling.
+- The wrappers expose the host Windows Runtime activation system. They do not emulate WinRT classes, guarantee that a requested runtime class is available, or bypass UWP capabilities/AppContainer restrictions.
+- COM interfaces and activation factories are native host objects; this bridge is x64-only and requires compatible ABI use. Apartment initialization must be balanced by the caller, and objects must be released using normal COM rules.
+- This is an initial bridge, not full WinRT compatibility. Xbox device validation is still required.
+
 ### Mod loaders
 
 - **BepInEx:** planned per-game investigation for Unity Mono, Unity IL2CPP, and supported .NET-based games.
