@@ -231,3 +231,11 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - A normal-sized virtual window can therefore be presented across the full app surface instead of being displayed as a small desktop-style window.
 - **Current scope: geometry only.** The helper does not create a swapchain, draw pixels, change the Xbox display mode, or connect to a renderer. The rendering backend must use the calculated rectangles and clear the unused bars for `Fit`. Fullscreen presentation is not yet end-to-end implemented or tested on Xbox.
 
+
+### Direct3D 11 CoreWindow surface
+
+- `src/SteamBox.App/CoreWindowRenderer.h/.cpp` creates a hardware D3D11 device and a DXGI flip-sequential swap chain with `CreateSwapChainForCoreWindow`.
+- The app initializes the renderer for its existing UWP `CoreWindow`, resizes the swap-chain buffers on `SizeChanged`, clears the back buffer, and presents with vertical sync.
+- The project links `d3d11.lib` and `dxgi.lib`.
+- **Current scope:** this displays a full-CoreWindow background frame. It does not yet composite virtual HWND surfaces, transfer a game's framebuffer, implement DirectX translation, or prove that arbitrary PC games can render. Device creation and swap-chain support must be compiled and verified on the target Xbox/Dev Mode environment.
+
