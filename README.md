@@ -85,7 +85,7 @@ These engines are research targets, not a promise of universal compatibility.
 
 This is a compatibility directory layout, **not** a player selector or a real Windows account. Xbox UWP filesystem and API restrictions mean the mapping must be validated on-console; creating folders alone does not guarantee every game can use them.
 
-See [Windows-compatible UserProfile design](docs/USER-PROFILE.md). The implementation is not yet present.
+See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox UWP runtime helper](tools/user-profile/README.md). An initial Xbox-specific helper is present, but it is not yet integrated into SteamBox's app/game launcher or tested on a console.
 
 ### Mod loaders
 
