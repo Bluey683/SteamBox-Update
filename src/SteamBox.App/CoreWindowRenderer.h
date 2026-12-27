@@ -22,6 +22,11 @@ namespace steambox::graphics
         bool Resize() noexcept;
         bool Render() noexcept;
         void SetMenuSelection(unsigned int selection) noexcept { m_menuSelection = selection % 4; }
+        void SetVirtualCursor(float x, float y, bool visible, bool leftDown, bool rightDown) noexcept
+        {
+            m_cursorX = x; m_cursorY = y; m_cursorVisible = visible;
+            m_cursorLeftDown = leftDown; m_cursorRightDown = rightDown;
+        }
         bool PresentTexture(ID3D11ShaderResourceView* texture,
             RECT const& source, RECT const& destination) noexcept;
         HRESULT LastError() const noexcept { return m_lastError; }
@@ -45,6 +50,11 @@ namespace steambox::graphics
         UINT m_fpsFrameCount{};
         float m_fps{};
         unsigned int m_menuSelection{};
+        float m_cursorX{ 120.0f };
+        float m_cursorY{ 197.0f };
+        bool m_cursorVisible{ true };
+        bool m_cursorLeftDown{};
+        bool m_cursorRightDown{};
 
         winrt::com_ptr<ID3D11Device> m_device;
         winrt::com_ptr<ID3D11DeviceContext> m_context;
