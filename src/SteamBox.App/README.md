@@ -29,3 +29,7 @@ This is only the memory-management foundation. It does not include a bytecode co
 CPU emulator, x86 translator, or game launcher integration. Xbox/UWP policy and runtime
 mitigations may reject executable-memory transitions; this code does not bypass them.
 A real Xbox build and runtime test are still required.
+
+## x86 instruction decoding
+
+The project now includes `X86Decoder.h/.cpp` and compiles the decoder into the UWP app. The initial conservative subset recognizes NOP, RET, INT3, MOV register-immediate, PUSH/POP register, relative CALL/JMP, and short/near conditional branches. Unknown instructions are rejected rather than guessed. This is a decoder foundation only: it does not yet translate or execute x86 code, resolve branches, emulate Win32 APIs, or provide a complete x86/x64 compatibility layer. A real Xbox build and runtime validation are still required.
