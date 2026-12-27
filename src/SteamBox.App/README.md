@@ -33,3 +33,7 @@ A real Xbox build and runtime test are still required.
 ## x86 instruction decoding
 
 The project now includes `X86Decoder.h/.cpp` and compiles the decoder into the UWP app. The initial conservative subset recognizes NOP, RET, INT3, MOV register-immediate, PUSH/POP register, relative CALL/JMP, and short/near conditional branches. Unknown instructions are rejected rather than guessed. This is a decoder foundation only: it does not yet translate or execute x86 code, resolve branches, emulate Win32 APIs, or provide a complete x86/x64 compatibility layer. A real Xbox build and runtime validation are still required.
+
+## PE32 and PE32+ detection
+
+The UWP app now includes `PEImageInfo.h/.cpp`. `steambox::pe::InspectImage()` validates the DOS/PE signatures and optional-header bounds, then identifies PE32 (`0x010B`) or PE32+ (`0x020B`) and reports the COFF machine type (x86, x64, ARM, ARM64, or unknown). This is header inspection only: it does not load, execute, or translate a PE image. Format and machine architecture are checked separately; detecting PE32/PE32+ does not imply that every architecture can run on Xbox.
