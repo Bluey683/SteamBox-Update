@@ -105,11 +105,11 @@ See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox 
 
 ### WinRT runtime bridge
 
-- `src/SteamBox.App/WinRTRuntime.h/.cpp` adds opt-in native x64 ABI shims for `RoInitialize`, `RoUninitialize`, `RoGetActivationFactory`, `WindowsCreateString`, `WindowsDeleteString`, and `WindowsGetStringRawBuffer`.
+- `src/SteamBox.App/WinRTRuntime.h/.cpp` adds opt-in native x64 ABI shims for `RoInitialize`, `RoUninitialize`, `RoGetActivationFactory`, `RoActivateInstance`, `WindowsCreateString`, `WindowsDeleteString`, `WindowsGetStringRawBuffer`, `WindowsDuplicateString`, `WindowsStringHasEmbeddedNull`, and `WindowsCompareStringOrdinal`.
 - Registers the exact `combase.dll` and WinRT API-set module names used by these core activation/string functions. The PE import resolver does not implement general API-set forwarding; other contract DLLs still need explicit handling.
 - The wrappers expose the host Windows Runtime activation system. They do not emulate WinRT classes, guarantee that a requested runtime class is available, or bypass UWP capabilities/AppContainer restrictions.
 - COM interfaces and activation factories are native host objects; this bridge is x64-only and requires compatible ABI use. Apartment initialization must be balanced by the caller, and objects must be released using normal COM rules.
-- This is an initial bridge, not full WinRT compatibility. Xbox device validation is still required.
+- The activation path returns native `IInspectable`/COM interfaces using the platform ABI; interface vtables (`QueryInterface`, `AddRef`, `Release`, `GetIids`, `GetRuntimeClassName`, and `GetTrustLevel`) are supplied by the activated objects rather than registered as DLL imports. This is an initial bridge, not full WinRT compatibility. Xbox device validation is still required.
 
 ### Mod loaders
 
