@@ -1,50 +1,83 @@
-# Build Guide
+# SteamBox Xbox UWP Build Guide
 
-## Current status
+## Current state
 
-SteamBox-Update is currently in the planning and reconstruction stage. The repository does not yet contain an application source project, solution file, build scripts, or a configured CI workflow.
+SteamBox-Update contains a native C++/WinRT UWP x64 application project at
+`src/SteamBox.App/SteamBox.App.vcxproj`. It uses `IFrameworkView` and
+`CoreWindow`; it does not use XAML, WinUI, WPF, or a Windows Desktop target.
 
-**There is no working build command or installable package at this stage.** Do not treat this document as a set of instructions for producing an Xbox app.
+The repository is still an experimental prototype. A successful compile has not
+yet been confirmed in this project session, and Xbox installation/runtime
+validation has not been completed. Steam client startup, PC game execution,
+x86 translation, and mod-loader execution are not working features yet.
 
-## Get the repository
+## Required development environment
 
-Clone the repository:
+- Windows 10/11 development PC.
+- Visual Studio 2022 with **Desktop development with C++** and **Universal Windows Platform development** workloads.
+- MSVC v143 toolset.
+- Windows 10/11 SDK version 10.0.26100.0 (the version currently selected by the project).
+- Xbox Dev Mode console for deployment and runtime testing.
 
-```bash
-git clone https://github.com/Bluey683/SteamBox-Update.git
-cd SteamBox-Update
+## Prepare package assets
+
+The app manifest references three PNG logo files. Generate them before building:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/package/GenerateAssets.ps1
 ```
 
-## Build environment
+The script creates `Assets/StoreLogo.png`, `Assets/Square150x150Logo.png`,
+and `Assets/Square44x44Logo.png`.
 
-The exact development environment has not been selected yet. It will be documented here after the project architecture and Xbox execution model are defined.
+## Compile the UWP application
 
-The following items still need to be determined:
+From the repository root, run:
 
-- Target Xbox environment and supported system versions.
-- Application technology and project structure.
-- Required Windows SDK and compiler/toolchain versions.
-- Required libraries, runtime components, and packaging format.
-- Debugging and logging workflow.
-- Whether builds will be produced locally, through GitHub Actions, or both.
+```powershell
+msbuild src/SteamBox.App/SteamBox.App.vcxproj /m /p:Configuration=Release /p:Platform=x64
+```
 
-## Planned build and test workflow
+For a Debug build:
 
-Once the source project is available, this guide will be updated with verified instructions for:
+```powershell
+msbuild src/SteamBox.App/SteamBox.App.vcxproj /m /p:Configuration=Debug /p:Platform=x64
+```
 
-1. Installing the required development tools.
-2. Cloning the repository and preparing dependencies.
-3. Configuring the build.
-4. Building the application and creating its package.
-5. Deploying and running it in the supported Xbox environment.
-6. Collecting logs and troubleshooting build or runtime failures.
+These commands request compilation of the application project. They do not
+guarantee that an installable APPX/MSIX package will be produced.
 
-## Important notes
+## Xbox deployment status
 
-- Steam integration and PC game compatibility are experimental goals, not confirmed features.
-- A successful application build will not guarantee that Steam or any particular PC game can run.
-- Do not use unofficial binaries or packages as substitutes for verified project releases.
+Package signing, certificate installation, final package generation, and
+deployment instructions still need to be validated with the Xbox Dev Mode
+workflow. The manifest publisher must match the certificate used to sign the
+package. Do not change the publisher or install an untrusted certificate without
+checking the package identity.
 
-## Contributing build instructions
+## Current prototype features
 
-If you add or change the build system, update this file with the exact tool versions, commands, required environment variables, dependency setup, and expected output artifacts. Keep the instructions aligned with the actual project configuration.
+- Native C++/WinRT `IFrameworkView` / `CoreWindow` app shell.
+- D3D11 CoreWindow renderer with optional D3D12 background-renderer fallback.
+- D3D11 shell menu and FPS overlay using Direct2D/DirectWrite.
+- Xbox Gamepad D-pad navigation and A-button selection for shell placeholders.
+- Xbox-local UserProfile directory creation and process environment variables.
+- Host process CPU and DXGI GPU-memory diagnostics.
+- PE32/PE32+ inspection and early compatibility-planning helpers.
+
+The menu is a shell prototype. Library and Steam entries are placeholders, not
+working launchers. The D3D12 fallback currently does not draw the shell menu.
+
+## Validation checklist
+
+1. Build Debug and Release x64 with the selected SDK.
+2. Confirm all manifest assets are generated and included.
+3. Complete package signing and install the package in Xbox Dev Mode.
+4. Confirm CoreWindow creation and D3D11 rendering.
+5. Test D-pad/A-button navigation with a physical Xbox controller.
+6. Confirm UserProfile folders are created under package LocalState.
+7. Collect debugger output for CPU/GPU counters and graphics initialization.
+8. Record Xbox OS version and any HRESULT/Win32 errors.
+
+A successful application build does not prove Steam or arbitrary Windows PC
+games can run in the Xbox UWP environment.
