@@ -44,8 +44,6 @@ bool IsAllowedProtection(DWORD protection) noexcept {
     case PAGE_NOACCESS:
     case PAGE_READONLY:
     case PAGE_READWRITE:
-    case PAGE_EXECUTE:
-    case PAGE_EXECUTE_READ:
         return true;
     default:
         return false; // In particular, reject writable+executable pages.
