@@ -283,3 +283,12 @@ These additions improve the native app shell only. They do not launch Steam, enu
 - The scanner is read-only: it does not launch executables, install games, or access arbitrary external drives.
 - The folder must be populated inside SteamBox's own writable package storage. This does not automatically discover a Steam installation elsewhere on the Xbox or grant access to another app's files.
 - Results currently go to debugger logs; the interactive library UI and game-launch pipeline are not yet connected.
+
+### Windows-style virtual mouse cursor
+
+- The D3D11 CoreWindow shell now draws an arrow-shaped cursor over its interface.
+- The left Xbox stick moves it with a dead zone, frame-time-based movement, and bounds clamping. **A** acts as the left-click/select action for the shell menu; the hovered menu row becomes the active selection.
+- The pointer is rendered inside SteamBox only. It is not a system-wide Windows cursor and does not inject mouse input into other apps or processes; UWP/AppContainer does not grant that capability through this implementation.
+- Right-click/context menus, wheel scrolling, text-entry pointer support, and game-level mouse input are not implemented yet. The D3D12 fallback currently has no cursor overlay.
+- Requires a Windows/Xbox-targeted build and on-device testing; no successful build or Xbox validation is claimed.
+
