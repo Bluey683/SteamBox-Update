@@ -5,6 +5,7 @@
 #include <winrt/Windows.Gaming.Input.h>
 #include <winrt/base.h>
 #include "CoreWindowRenderer.h"
+#include "CoreWindowD3D12Renderer.h"
 
 using namespace winrt;
 using namespace Windows::ApplicationModel::Core;
@@ -16,17 +17,38 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     CoreWindow m_window{ nullptr };
     bool m_running{ true };
     steambox::graphics::CoreWindowRenderer m_renderer;
+    steambox::graphics::CoreWindowD3D12Renderer m_renderer12;
+    bool m_usingD3D12{ false };
 
     void Initialize(CoreApplicationView const&) {}
 
     void SetWindow(CoreWindow const& window)
     {
         m_window = window;
-        m_renderer.Initialize(m_window);
+        if (!m_renderer.Initialize(m_window))
+        {
+            OutputDebugStringW(L"SteamBox: D3D11 initialization failed; trying D3D12.\n");
+            if (m_renderer12.Initialize(m_window))
+            {
+                m_usingD3D12 = true;
+                OutputDebugStringW(L"SteamBox: D3D12 renderer initialized.\n");
+            }
+            else
+            {
+                OutputDebugStringW(L"SteamBox: D3D11 and D3D12 initialization both failed.\n");
+            }
+        }
+        else
+        {
+            OutputDebugStringW(L"SteamBox: D3D11 renderer initialized.\n");
+        }
 
         m_window.SizeChanged([this](auto const&, auto const&)
         {
-            m_renderer.Resize();
+            if (m_usingD3D12)
+                m_renderer12.Resize();
+            else
+                m_renderer.Resize();
         });
 
         m_window.Closed([this](auto const&, auto const&)
@@ -52,11 +74,14 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         {
             m_window.Dispatcher().ProcessEvents(
                 CoreProcessEventsOption::ProcessOneAndAllPending);
-            m_renderer.Render();
+            if (m_usingD3D12)
+                m_renderer12.Render();
+            else
+                m_renderer.Render();
         }
     }
 
-    void Uninitialize() { m_renderer.Reset(); }
+    void Uninitialize() { m_renderer.Reset(); m_renderer12.Reset(); }
 };
 
 struct SteamBoxViewSource final : implements<SteamBoxViewSource, IFrameworkViewSource>
