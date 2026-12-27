@@ -1,6 +1,8 @@
 #include "CoreWindowRenderer.h"
 
 #include <array>
+#include <d3dcompiler.h>
+#include <cstdint>
 
 using namespace winrt;
 using namespace Windows::UI::Core;
@@ -88,7 +90,7 @@ namespace steambox::graphics
             return false;
         }
 
-        if (!CreateRenderTarget())
+        if (!CreateRenderTarget() || !CreateTexturePipeline())
         {
             Reset();
             return false;
@@ -133,6 +135,160 @@ namespace steambox::graphics
         return CreateRenderTarget();
     }
 
+
+    bool CoreWindowRenderer::CreateTexturePipeline() noexcept
+    {
+        static constexpr char shader[] = R"(
+            cbuffer UvConstants : register(b0) { float4 uvRect; };
+            struct VertexOutput { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };
+            VertexOutput VSMain(uint vertexId : SV_VertexID)
+            {
+                VertexOutput output;
+                float2 positions[3] = {
+                    float2(-1.0, -1.0), float2(-1.0, 3.0), float2(3.0, -1.0)
+                };
+                float2 texcoords[3] = {
+                    float2(0.0, 1.0), float2(0.0, -1.0), float2(2.0, 1.0)
+                };
+                output.position = float4(positions[vertexId], 0.0, 1.0);
+                output.uv = lerp(uvRect.xy, uvRect.zw, texcoords[vertexId]);
+                return output;
+            }
+            Texture2D gameTexture : register(t0);
+            SamplerState gameSampler : register(s0);
+            float4 PSMain(VertexOutput input) : SV_TARGET
+            {
+                return gameTexture.Sample(gameSampler, input.uv);
+            }
+        )";
+
+        com_ptr<ID3DBlob> vertexCode;
+        com_ptr<ID3DBlob> pixelCode;
+        com_ptr<ID3DBlob> errors;
+        m_lastError = D3DCompile(shader, sizeof(shader) - 1, nullptr, nullptr,
+            nullptr, "VSMain", "vs_4_0", D3DCOMPILE_ENABLE_STRICTNESS,
+            0, vertexCode.put(), errors.put());
+        if (FAILED(m_lastError))
+            return false;
+
+        errors = nullptr;
+        m_lastError = D3DCompile(shader, sizeof(shader) - 1, nullptr, nullptr,
+            nullptr, "PSMain", "ps_4_0", D3DCOMPILE_ENABLE_STRICTNESS,
+            0, pixelCode.put(), errors.put());
+        if (FAILED(m_lastError))
+            return false;
+
+        m_lastError = m_device->CreateVertexShader(vertexCode->GetBufferPointer(),
+            vertexCode->GetBufferSize(), nullptr, m_vertexShader.put());
+        if (FAILED(m_lastError))
+            return false;
+        m_lastError = m_device->CreatePixelShader(pixelCode->GetBufferPointer(),
+            pixelCode->GetBufferSize(), nullptr, m_pixelShader.put());
+        if (FAILED(m_lastError))
+            return false;
+
+        D3D11_BUFFER_DESC bufferDesc{};
+        bufferDesc.ByteWidth = 16;
+        bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+        bufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        m_lastError = m_device->CreateBuffer(&bufferDesc, nullptr, m_uvConstants.put());
+        if (FAILED(m_lastError))
+            return false;
+
+        D3D11_SAMPLER_DESC samplerDesc{};
+        samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+        samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+        samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+        samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+        samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+        m_lastError = m_device->CreateSamplerState(&samplerDesc, m_sampler.put());
+        return SUCCEEDED(m_lastError);
+    }
+
+    bool CoreWindowRenderer::PresentTexture(ID3D11ShaderResourceView* texture,
+        RECT const& source, RECT const& destination) noexcept
+    {
+        if (!texture || !m_context || !m_swapChain || !m_renderTarget ||
+            !m_vertexShader || !m_pixelShader || !m_uvConstants || !m_sampler)
+        {
+            m_lastError = E_INVALIDARG;
+            return false;
+        }
+
+        D3D11_TEXTURE2D_DESC textureDesc{};
+        com_ptr<ID3D11Resource> resource;
+        texture->GetResource(resource.put());
+        com_ptr<ID3D11Texture2D> texture2D;
+        m_lastError = resource->QueryInterface(__uuidof(ID3D11Texture2D),
+            texture2D.put_void());
+        if (FAILED(m_lastError))
+            return false;
+        texture2D->GetDesc(&textureDesc);
+
+        com_ptr<ID3D11Texture2D> backBuffer;
+        m_lastError = m_swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D),
+            backBuffer.put_void());
+        if (FAILED(m_lastError))
+            return false;
+        D3D11_TEXTURE2D_DESC backDesc{};
+        backBuffer->GetDesc(&backDesc);
+
+        const std::int64_t sourceWidth = static_cast<std::int64_t>(source.right) - source.left;
+        const std::int64_t sourceHeight = static_cast<std::int64_t>(source.bottom) - source.top;
+        const std::int64_t destWidth = static_cast<std::int64_t>(destination.right) - destination.left;
+        const std::int64_t destHeight = static_cast<std::int64_t>(destination.bottom) - destination.top;
+        if (source.left < 0 || source.top < 0 || sourceWidth <= 0 || sourceHeight <= 0 ||
+            static_cast<std::uint64_t>(source.right) > textureDesc.Width ||
+            static_cast<std::uint64_t>(source.bottom) > textureDesc.Height ||
+            destination.left < 0 || destination.top < 0 || destWidth <= 0 || destHeight <= 0 ||
+            static_cast<std::uint64_t>(destination.right) > backDesc.Width ||
+            static_cast<std::uint64_t>(destination.bottom) > backDesc.Height)
+        {
+            m_lastError = E_INVALIDARG;
+            return false;
+        }
+
+        constexpr FLOAT background[4]{ 0.025f, 0.035f, 0.055f, 1.0f };
+        ID3D11RenderTargetView* target = m_renderTarget.get();
+        m_context->OMSetRenderTargets(1, &target, nullptr);
+        m_context->ClearRenderTargetView(target, background);
+
+        D3D11_VIEWPORT viewport{};
+        viewport.TopLeftX = static_cast<FLOAT>(destination.left);
+        viewport.TopLeftY = static_cast<FLOAT>(destination.top);
+        viewport.Width = static_cast<FLOAT>(destWidth);
+        viewport.Height = static_cast<FLOAT>(destHeight);
+        viewport.MinDepth = 0.0f;
+        viewport.MaxDepth = 1.0f;
+        m_context->RSSetViewports(1, &viewport);
+
+        const FLOAT uv[4]{
+            static_cast<FLOAT>(source.left) / textureDesc.Width,
+            static_cast<FLOAT>(source.top) / textureDesc.Height,
+            static_cast<FLOAT>(source.right) / textureDesc.Width,
+            static_cast<FLOAT>(source.bottom) / textureDesc.Height
+        };
+        m_context->UpdateSubresource(m_uvConstants.get(), 0, nullptr, uv, 0, 0);
+        m_context->IASetInputLayout(nullptr);
+        m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        m_context->VSSetShader(m_vertexShader.get(), nullptr, 0);
+        ID3D11Buffer* constants = m_uvConstants.get();
+        m_context->VSSetConstantBuffers(0, 1, &constants);
+        m_context->PSSetShader(m_pixelShader.get(), nullptr, 0);
+        ID3D11ShaderResourceView* views[]{ texture };
+        m_context->PSSetShaderResources(0, 1, views);
+        ID3D11SamplerState* sampler = m_sampler.get();
+        m_context->PSSetSamplers(0, 1, &sampler);
+        m_context->Draw(3, 0);
+
+        ID3D11ShaderResourceView* nullView = nullptr;
+        m_context->PSSetShaderResources(0, 1, &nullView);
+        m_context->VSSetShader(nullptr, nullptr, 0);
+        m_context->PSSetShader(nullptr, nullptr, 0);
+        m_lastError = m_swapChain->Present(1, 0);
+        return SUCCEEDED(m_lastError);
+    }
+
     bool CoreWindowRenderer::Render() noexcept
     {
         if (!m_context || !m_swapChain || !m_renderTarget)
@@ -152,6 +308,10 @@ namespace steambox::graphics
     void CoreWindowRenderer::Reset() noexcept
     {
         m_renderTarget = nullptr;
+        m_uvConstants = nullptr;
+        m_sampler = nullptr;
+        m_pixelShader = nullptr;
+        m_vertexShader = nullptr;
         m_swapChain = nullptr;
         m_context = nullptr;
         m_device = nullptr;
