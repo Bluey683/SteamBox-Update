@@ -31,7 +31,7 @@
     </ClCompile>
     <Link><SubSystem>Windows</SubSystem></Link>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="App.cpp" /></ItemGroup>
+  <ItemGroup>\n    <ClCompile Include="App.cpp" />\n    <ClCompile Include="JitRuntime.cpp" />\n  </ItemGroup>\n  <ItemGroup>\n    <ClInclude Include="JitRuntime.h" />\n  </ItemGroup>
   <ItemGroup><None Include="..\..\..\Package.appxmanifest" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
