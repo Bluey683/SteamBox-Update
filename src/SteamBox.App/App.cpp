@@ -8,7 +8,7 @@
 #include "CoreWindowD3D12Renderer.h"
 #include "DiagnosticLog.h"
 #include "PerformanceMonitor.h"
-#include <cwchar>
+#include <cwchar>\n#include <cstdint>
 
 using namespace winrt;
 using namespace Windows::ApplicationModel::Core;
@@ -24,7 +24,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     bool m_usingD3D12{ false };
     bool m_rendererReady{ false };
     steambox::diagnostics::PerformanceMonitor m_performance;
-    ULONGLONG m_lastPerformanceLogMs{};
+    ULONGLONG m_lastPerformanceLogMs{};\n    GamepadButtons m_previousButtons{ GamepadButtons::None };\n    unsigned int m_menuSelection{};
 
     void Initialize(CoreApplicationView const&) {}
 
@@ -78,7 +78,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         });
     }
 
-    void Load(hstring const&) {}
+    void Load(hstring const&) {}\n\n    static bool IsPressed(GamepadButtons buttons, GamepadButtons button) noexcept\n    {\n        return (static_cast<std::uint32_t>(buttons) &\n            static_cast<std::uint32_t>(button)) != 0;\n    }\n\n    void PollController()\n    {\n        const auto pads = Gamepad::Gamepads();\n        if (pads.Size() == 0)\n        {\n            m_previousButtons = GamepadButtons::None;\n            return;\n        }\n\n        const auto reading = pads.GetAt(0).GetCurrentReading();\n        const GamepadButtons current = reading.Buttons;\n        const auto pressedNow = [this, current](GamepadButtons button)\n        {\n            return IsPressed(current, button) && !IsPressed(m_previousButtons, button);\n        };\n\n        if (pressedNow(GamepadButtons::DPadUp))\n            m_menuSelection = (m_menuSelection + 3) % 4;\n        if (pressedNow(GamepadButtons::DPadDown))\n            m_menuSelection = (m_menuSelection + 1) % 4;\n\n        if (pressedNow(GamepadButtons::A))\n        {\n            switch (m_menuSelection)\n            {\n            case 0: steambox::diagnostics::Info(L"Game Library selected; no game catalog is connected yet."); break;\n            case 1: steambox::diagnostics::Info(L"Steam selected; Steam client startup is not available in this UWP build."); break;\n            case 2: steambox::diagnostics::Info(L"Settings selected."); break;\n            case 3: steambox::diagnostics::Info(L"Diagnostics selected; see debugger output for runtime measurements."); break;\n            }\n        }\n\n        if (m_rendererReady && !m_usingD3D12)\n            m_renderer.SetMenuSelection(m_menuSelection);\n        m_previousButtons = current;\n    }
 
     void Run()
     {
