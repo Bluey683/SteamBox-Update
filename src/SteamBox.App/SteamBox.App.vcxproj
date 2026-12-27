@@ -31,4 +31,5 @@
   </ItemGroup>
   <ItemGroup><AppxManifest Include="..\..\Package.appxmanifest" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.WindowsApp.targets" />
 </Project>
