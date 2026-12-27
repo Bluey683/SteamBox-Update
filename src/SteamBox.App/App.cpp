@@ -4,6 +4,7 @@
 #include <winrt/Windows.System.h>
 #include <winrt/Windows.Gaming.Input.h>
 #include <winrt/base.h>
+#include "CoreWindowRenderer.h"
 
 using namespace winrt;
 using namespace Windows::ApplicationModel::Core;
@@ -14,12 +15,19 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
 {
     CoreWindow m_window{ nullptr };
     bool m_running{ true };
+    steambox::graphics::CoreWindowRenderer m_renderer;
 
     void Initialize(CoreApplicationView const&) {}
 
     void SetWindow(CoreWindow const& window)
     {
         m_window = window;
+        m_renderer.Initialize(m_window);
+
+        m_window.SizeChanged([this](auto const&, auto const&)
+        {
+            m_renderer.Resize();
+        });
 
         m_window.Closed([this](auto const&, auto const&)
         {
@@ -44,10 +52,11 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         {
             m_window.Dispatcher().ProcessEvents(
                 CoreProcessEventsOption::ProcessOneAndAllPending);
+            m_renderer.Render();
         }
     }
 
-    void Uninitialize() {}
+    void Uninitialize() { m_renderer.Reset(); }
 };
 
 struct SteamBoxViewSource final : implements<SteamBoxViewSource, IFrameworkViewSource>
