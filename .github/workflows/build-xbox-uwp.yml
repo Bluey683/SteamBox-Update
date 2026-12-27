@@ -28,8 +28,10 @@ jobs:
           if (-not $makeAppx) {
             throw "MakeAppx.exe was not found in the installed Windows 10/11 SDK."
           }
-          Write-Host "Using Windows SDK tool: $($makeAppx.FullName)"
-          & $makeAppx.FullName 2>&1 | Select-Object -First 8
+          $version = (Get-Item $makeAppx.FullName).VersionInfo.FileVersion
+          Write-Host "MakeAppx.exe found: $($makeAppx.FullName)"
+          Write-Host "MakeAppx file version: $version"
+          Write-Host "The MSBuild UWP packaging targets will invoke MakeAppx with package arguments."
 
       - name: Generate UWP manifest logos
         shell: powershell
