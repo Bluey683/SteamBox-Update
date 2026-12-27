@@ -18,6 +18,12 @@ bool Read32(const std::uint8_t* p, std::size_t n, std::size_t o, std::uint32_t& 
         (static_cast<std::uint32_t>(p[o + 3]) << 24);
     return true;
 }
+bool Read64(const std::uint8_t* p, std::size_t n, std::size_t o, std::uint64_t& v) noexcept {
+    std::uint32_t lo = 0, hi = 0;
+    if (!Read32(p, n, o, lo) || !Read32(p, n, o + 4, hi)) return false;
+    v = static_cast<std::uint64_t>(lo) | (static_cast<std::uint64_t>(hi) << 32);
+    return true;
+}
 }
 
 bool InspectImage(const void* data, std::size_t size, ImageInfo& out) noexcept {
@@ -44,9 +50,27 @@ bool InspectImage(const void* data, std::size_t size, ImageInfo& out) noexcept {
     else if (magic == 0x020b) out.format = Format::PE32Plus;
     else return false;
 
-    std::uint32_t imageSize = 0, headersSize = 0;
+    std::uint32_t imageSize = 0, headersSize = 0, relocationRva = 0, relocationSize = 0;
+    std::uint64_t imageBase = 0;
     if (!Read32(p, size, optional + 56, imageSize) ||
         !Read32(p, size, optional + 60, headersSize)) return false;
+    if (out.format == Format::PE32) {
+        std::uint32_t base32 = 0;
+        if (!Read32(p, size, optional + 28, base32)) return false;
+        imageBase = base32;
+    } else if (!Read64(p, size, optional + 24, imageBase)) return false;
+
+    const std::size_t numberOffset = optional + (out.format == Format::PE32 ? 92 : 108);
+    const std::size_t directoriesOffset = optional + (out.format == Format::PE32 ? 96 : 112);
+    std::uint32_t directoryCount = 0;
+    if (optionalSize >= (out.format == Format::PE32 ? 96 : 112) &&
+        Read32(p, size, numberOffset, directoryCount) && directoryCount > 5) {
+        if (directoriesOffset > optional + optionalSize ||
+            6u * 8u > optional + optionalSize - directoriesOffset) return false;
+        if (!Read32(p, size, directoriesOffset + 5u * 8u, relocationRva) ||
+            !Read32(p, size, directoriesOffset + 5u * 8u + 4, relocationSize)) return false;
+        if ((relocationRva == 0) != (relocationSize == 0)) return false;
+    }
 
     const std::size_t table = optional + optionalSize;
     if (table > size || static_cast<std::size_t>(sections) > (size - table) / 40) return false;
@@ -66,6 +90,9 @@ bool InspectImage(const void* data, std::size_t size, ImageInfo& out) noexcept {
     out.section_table_offset = static_cast<std::uint32_t>(table);
     out.size_of_image = imageSize;
     out.size_of_headers = headersSize;
+    out.preferred_image_base = imageBase;
+    out.base_relocation_rva = relocationRva;
+    out.base_relocation_size = relocationSize;
     out.valid = true;
     return true;
 }
