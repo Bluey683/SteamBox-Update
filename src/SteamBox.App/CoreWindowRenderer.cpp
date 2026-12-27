@@ -335,24 +335,18 @@ namespace steambox::graphics
         {
             const float x = m_cursorX;
             const float y = m_cursorY;
-            const D2D1_COLOR_F color = m_cursorLeftDown
-                ? D2D1::ColorF(1.0f, 0..72f, 0.20f, 1.0f)
-                : (m_cursorRightDown ? D2D1::ColorF(0.35f, 0.75f, 1.0f, 1.0f)
-                                     : D2D1::ColorF(D2D1::ColorF::White));
-            m_d2dTarget->DrawLine(D2D1::Point2F(x, y), D2D1::Point2F(x + 1.0f, y + 27.0f),
-                m_textBrush.get(), 4.0f);
-            m_d2dTarget->DrawLine(D2D1::Point2F(x, y), D2D1::Point2F(x + 19.0f, y + 19.0f),
-                m_textBrush.get(), 4.0f);
-            m_d2dTarget->DrawLine(D2D1::Point2F(x + 19.0f, y + 19.0f), D2D1::Point2F(x + 10.0f, y + 20.0f),
-                m_textBrush.get(), 4.0f);
-            m_d2dTarget->DrawLine(D2D1::Point2F(x + 10.0f, y + 20.0f), D2D1::Point2F(x + 14.0f, y + 29.0f),
-                m_textBrush.get(), 4.0f);
-            m_d2dTarget->DrawLine(D2D1::Point2F(x + 14.0f, y + 29.0f), D2D1::Point2F(x + 9.0f, y + 31.0f),
-                m_textBrush.get(), 4.0f);
-            m_d2dTarget->DrawLine(D2D1::Point2F(x + 9.0f, y + 31.0f), D2D1::Point2F(x + 5.0f, y + 22.0f),
-                m_textBrush.get(), 4.0f);
-            m_d2dTarget->DrawLine(D2D1::Point2F(x + 5.0f, y + 22.0f), D2D1::Point2F(x, y),
-                m_textBrush.get(), 4.0f);
+            const auto cursorLine = [this](D2D1_POINT_2F from, D2D1_POINT_2F to)
+            {
+                m_d2dTarget->DrawLine(from, to, m_overlayBrush.get(), 4.5f);
+                m_d2dTarget->DrawLine(from, to, m_textBrush.get(), 2.0f);
+            };
+            cursorLine(D2D1::Point2F(x, y), D2D1::Point2F(x + 1.0f, y + 27.0f));
+            cursorLine(D2D1::Point2F(x, y), D2D1::Point2F(x + 19.0f, y + 19.0f));
+            cursorLine(D2D1::Point2F(x + 19.0f, y + 19.0f), D2D1::Point2F(x + 10.0f, y + 20.0f));
+            cursorLine(D2D1::Point2F(x + 10.0f, y + 20.0f), D2D1::Point2F(x + 14.0f, y + 29.0f));
+            cursorLine(D2D1::Point2F(x + 14.0f, y + 29.0f), D2D1::Point2F(x + 9.0f, y + 31.0f));
+            cursorLine(D2D1::Point2F(x + 9.0f, y + 31.0f), D2D1::Point2F(x + 5.0f, y + 22.0f));
+            cursorLine(D2D1::Point2F(x + 5.0f, y + 22.0f), D2D1::Point2F(x, y));
         }
 
         const HRESULT drawResult = m_d2dTarget->EndDraw();
