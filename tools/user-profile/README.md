@@ -17,15 +17,17 @@ Example usage from a C++/WinRT coroutine:
 ```cpp
 #include "UserProfile.h"
 
-auto result = co_await steambox::profile::CreateXboxUserProfileAsync();
-if (!result.success) {
-    // Log result.error and stop the launch operation.
+steambox::profile::UserProfilePaths profile;
+std::wstring profileError;
+co_await steambox::profile::CreateXboxUserProfileAsync(profile, profileError);
+if (!profileError.empty()) {
+    // Log profileError and stop the launch operation.
     co_return;
 }
 
 std::wstring environmentError;
 if (!steambox::profile::ApplyProcessEnvironment(
-        result.paths, environmentError)) {
+        profile, environmentError)) {
     // Log the environment setup failure.
     co_return;
 }
