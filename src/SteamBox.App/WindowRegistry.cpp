@@ -20,7 +20,7 @@ namespace steambox::win32
         try
         {
             std::lock_guard<std::mutex> lock(m_mutex);
-            if (m_nextId > (std::numeric_limits<std::uintptr_t>::max() >> 4))
+            if (m_nextId > ((std::numeric_limits<std::uintptr_t>::max)() >> 4))
                 return nullptr;
 
             // Reserve low bits so a virtual handle is non-null and distinguishable.
