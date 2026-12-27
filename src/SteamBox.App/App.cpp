@@ -41,7 +41,10 @@ struct SteamBoxView : implements<SteamBoxView, IFrameworkView>
     bool m_cursorLeftDown{};
     bool m_cursorRightDown{};
 
-    void Initialize(CoreApplicationView const&)\n    {\n        steambox::diagnostics::Info(L"IFrameworkView Initialize entered.");\n    }
+    void Initialize(CoreApplicationView const&)
+    {
+        steambox::diagnostics::Info(L"IFrameworkView Initialize entered.");
+    }
 
     void SetWindow(CoreWindow const& window)
     {
