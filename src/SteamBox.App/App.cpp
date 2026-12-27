@@ -7,6 +7,8 @@
 #include "CoreWindowRenderer.h"
 #include "CoreWindowD3D12Renderer.h"
 #include "DiagnosticLog.h"
+#include "PerformanceMonitor.h"
+#include <cwchar>
 
 using namespace winrt;
 using namespace Windows::ApplicationModel::Core;
@@ -20,13 +22,13 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     steambox::graphics::CoreWindowRenderer m_renderer;
     steambox::graphics::CoreWindowD3D12Renderer m_renderer12;
     bool m_usingD3D12{ false };
-    bool m_rendererReady{ false };
+    bool m_rendererReady{ false };\n    steambox::diagnostics::PerformanceMonitor m_performance;\n    ULONGLONG m_lastPerformanceLogMs{};
 
     void Initialize(CoreApplicationView const&) {}
 
     void SetWindow(CoreWindow const& window)
     {
-        m_window = window;
+        m_window = window;\n        m_performance.Initialize();
         if (!m_renderer.Initialize(m_window))
         {
             OutputDebugStringW(L"SteamBox: D3D11 initialization failed; trying D3D12.\n");
@@ -102,7 +104,7 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         }
     }
 
-    void Uninitialize() { m_renderer.Reset(); m_renderer12.Reset(); }
+    void Uninitialize() { m_performance.Reset(); m_renderer.Reset(); m_renderer12.Reset(); }
 };
 
 struct SteamBoxViewSource final : implements<SteamBoxViewSource, IFrameworkViewSource>
