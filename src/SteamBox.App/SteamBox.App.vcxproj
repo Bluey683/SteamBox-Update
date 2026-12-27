@@ -19,10 +19,10 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ItemDefinitionGroup><ClCompile><WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><LanguageStandard>stdcpp20</LanguageStandard><PrecompiledHeader>NotUsing</PrecompiledHeader><ConformanceMode>true</ConformanceMode></ClCompile><Link><SubSystem>Windows</SubSystem></Link></ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="App.cpp" /><ClCompile Include="JitRuntime.cpp" /><ClCompile Include="X86Decoder.cpp" /><ClCompile Include="PEImageInfo.cpp" /><ClCompile Include="PEImageLayout.cpp" />
+    <ClCompile Include="App.cpp" /><ClCompile Include="JitRuntime.cpp" /><ClCompile Include="X86Decoder.cpp" /><ClCompile Include="PEImageInfo.cpp" /><ClCompile Include="PEImageLayout.cpp" /><ClCompile Include="PEImports.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="JitRuntime.h" /><ClInclude Include="X86Decoder.h" /><ClInclude Include="PEImageInfo.h" /><ClInclude Include="PEImageLayout.h" />
+    <ClInclude Include="JitRuntime.h" /><ClInclude Include="X86Decoder.h" /><ClInclude Include="PEImageInfo.h" /><ClInclude Include="PEImageLayout.h" /><ClInclude Include="PEImports.h" />
   </ItemGroup>
   <ItemGroup><None Include="..\..\..\Package.appxmanifest" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
