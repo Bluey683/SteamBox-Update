@@ -13,6 +13,8 @@
 #include "../../tools/user-profile/UserProfile.h"
 #include <cwchar>
 #include <cstdint>
+#include <algorithm>
+#include <cmath>
 #include <string>
 
 using namespace winrt;
@@ -32,6 +34,11 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     ULONGLONG m_lastPerformanceLogMs{};
     GamepadButtons m_previousButtons{ GamepadButtons::None };
     unsigned int m_menuSelection{};
+    float m_cursorX{ 120.0f };
+    float m_cursorY{ 197.0f };
+    ULONGLONG m_lastCursorTick{};
+    bool m_cursorLeftDown{};
+    bool m_cursorRightDown{};
 
     void Initialize(CoreApplicationView const&) {}
 
@@ -146,6 +153,19 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         }
 
         const auto reading = pads.GetAt(0).GetCurrentReading();
+        const ULONGLONG tick = GetTickCount64();
+        const float deltaSeconds = m_lastCursorTick == 0 ? 0.016f :
+            static_cast<float>(tick - m_lastCursorTick) / 1000.0f;
+        m_lastCursorTick = tick;
+        const auto bounds = m_window.Bounds();
+        const float maxX = (std::max)(0.0f, bounds.Width - 32.0f);
+        const float maxY = (std::max)(0.0f, bounds.Height - 32.0f);
+        constexpr double deadZone = 0.16;
+        const double stickX = std::abs(reading.LeftThumbstickX) < deadZone ? 0.0 : reading.LeftThumbstickX;
+        const double stickY = std::abs(reading.LeftThumbstickY) < deadZone ? 0.0 : reading.LeftThumbstickY;
+        const float speed = 720.0f;
+        m_cursorX = (std::clamp)(m_cursorX + static_cast<float>(stickX) * speed * (std::min)(deltaSeconds, 0.05f), 0.0f, maxX);
+        m_cursorY = (std::clamp)(m_cursorY - static_cast<float>(stickY) * speed * (std::min)(deltaSeconds, 0.05f), 0.0f, maxY);
         const GamepadButtons current = reading.Buttons;
         const auto pressedNow = [this, current](GamepadButtons button)
         {
@@ -157,8 +177,15 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         if (pressedNow(GamepadButtons::DPadDown))
             m_menuSelection = (m_menuSelection + 1) % 4;
 
+        m_cursorLeftDown = IsPressed(current, GamepadButtons::A);
+        m_cursorRightDown = IsPressed(current, GamepadButtons::X);
         if (pressedNow(GamepadButtons::A))
         {
+            if (m_cursorX >= 88.0f && m_cursorX <= 530.0f && m_cursorY >= 174.0f && m_cursorY <= 394.0f)
+            {
+                const unsigned int hovered = static_cast<unsigned int>((m_cursorY - 174.0f) / 58.0f);
+                m_menuSelection = (std::min)(hovered, 3u);
+            }
             switch (m_menuSelection)
             {
             case 0:
@@ -177,7 +204,10 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         }
 
         if (m_rendererReady && !m_usingD3D12)
+        {
             m_renderer.SetMenuSelection(m_menuSelection);
+            m_renderer.SetVirtualCursor(m_cursorX, m_cursorY, true, m_cursorLeftDown, m_cursorRightDown);
+        }
         m_previousButtons = current;
     }
 
