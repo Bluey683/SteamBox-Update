@@ -1,4 +1,5 @@
 #include "CoreWindowD3D12Renderer.h"
+#include "DiagnosticLog.h"
 
 #include <Windows.h>
 #include <limits>
@@ -26,6 +27,7 @@ namespace steambox::graphics
         m_lastError = CreateDXGIFactory2(0, __uuidof(IDXGIFactory2), factory.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -69,6 +71,7 @@ namespace steambox::graphics
         }
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -81,6 +84,7 @@ namespace steambox::graphics
             __uuidof(ID3D12CommandQueue), m_queue.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -102,6 +106,7 @@ namespace steambox::graphics
             get_unknown(window), &swapDesc, nullptr, swapChain.put());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -109,6 +114,7 @@ namespace steambox::graphics
             m_swapChain.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -121,6 +127,7 @@ namespace steambox::graphics
             __uuidof(ID3D12DescriptorHeap), m_rtvHeap.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -144,12 +151,14 @@ namespace steambox::graphics
             m_commandList.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
         m_lastError = m_commandList->Close();
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -158,6 +167,7 @@ namespace steambox::graphics
             __uuidof(ID3D12Fence), m_fence.put_void());
         if (FAILED(m_lastError))
         {
+            steambox::diagnostics::Error(L"Graphics initialization step", m_lastError);
             Reset();
             return false;
         }
@@ -171,6 +181,7 @@ namespace steambox::graphics
 
         if (!CreateRenderTargets())
         {
+            steambox::diagnostics::Error(L"D3D12 render target creation", m_lastError);
             Reset();
             return false;
         }
