@@ -1,0 +1,15 @@
+// SteamBox CoreApplication entry-point contract.
+// The current executable still constructs its IFrameworkViewSource directly
+// in App.cpp; this IDL is kept as the WinRT contract for a future activation
+// factory integration and is not yet used to activate the application.
+
+import "inspectable.idl";
+import "Windows.ApplicationModel.Core.idl";
+
+namespace SteamBox
+{
+    [version(1.0)]
+    runtimeclass App : Windows.ApplicationModel.Core.IFrameworkViewSource
+    {
+    }
+}
