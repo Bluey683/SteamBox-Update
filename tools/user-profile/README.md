@@ -1,49 +1,82 @@
-# UserProfile Runtime Helper
+# Xbox UserProfile Runtime Helper
 
-This directory contains the first C++ implementation of SteamBox's Windows-style user profile directory helper.
+This helper creates one Windows-style compatibility profile for the **entire SteamBox runtime** on Xbox. It is not a Steam account profile and is not a Windows Desktop user account.
 
-## Build
+The profile is shared by compatible apps, Steam, games launched through or outside Steam, engines, launchers, and mod loaders running inside SteamBox.
 
-From the repository root:
+## Xbox storage implementation
+
+The Xbox/UWP entry point obtains the package's private writable storage directory through:
+
+\`ApplicationData::Current().LocalFolder()\`
+
+It then creates the profile using the UWP Windows.Storage APIs. No drive letter or desktop Windows user directory is hard-coded.
+
+Example usage from a C++/WinRT coroutine:
+
+```cpp
+#include "UserProfile.h"
+
+auto result = co_await steambox::profile::CreateXboxUserProfileAsync();
+if (!result.success) {
+    // Log result.error and stop the launch operation.
+    co_return;
+}
+
+std::wstring environmentError;
+if (!steambox::profile::ApplyProcessEnvironment(
+        result.paths, environmentError)) {
+    // Log the environment setup failure.
+    co_return;
+}
+
+// Continue with the SteamBox app/game launch flow.
+```
+
+The app's coroutine must run in a correctly initialized C++/WinRT environment. The Xbox app should call this during runtime initialization, before launching apps or games.
+
+## Directory layout
+
+```text
+LocalFolder/
+└── UserProfile/
+    └── Default/
+        ├── AppData/
+        │   ├── Local/
+        │   │   └── Temp/
+        │   ├── LocalLow/
+        │   └── Roaming/
+        ├── Desktop/
+        ├── Documents/
+        ├── Downloads/
+        ├── Saved Games/
+        ├── Pictures/
+        ├── Music/
+        └── Videos/
+```
+
+## Environment variables
+
+The helper sets these variables for the current process: USERPROFILE, APPDATA, LOCALAPPDATA, TEMP, and TMP. Processes launched normally by that process generally inherit its environment.
+
+This does not create a real Windows account, grant access to protected locations, or guarantee that every child process can be launched on Xbox.
+
+## Build integration
+
+The source uses C++/WinRT headers from the Windows SDK and C++20 coroutine support. Add this directory to the Xbox app's native project and ensure the app links the Windows Runtime libraries required by its UWP project.
 
 ```sh
 cmake -S tools/user-profile -B build/user-profile
 cmake --build build/user-profile --config Release
 ```
 
-The output is a static library named `steambox_user_profile`.
+A standalone build requires a Windows SDK and a C++/WinRT-capable toolchain for the Xbox-specific entry point.
 
-## Integrate with the Xbox app
+## Limitations
 
-The app must obtain its own writable package data directory using the supported UWP/Xbox storage API, then pass that path to the helper:
-
-```cpp
-steambox::profile::UserProfilePaths profile;
-std::wstring error;
-
-if (!steambox::profile::CreateUserProfile(packageWritableRoot, profile, error)) {
-    // Log the error and do not launch the game.
-}
-
-if (!steambox::profile::ApplyProcessEnvironment(profile, error)) {
-    // Log that environment mapping is unavailable.
-}
-```
-
-`packageWritableRoot` is intentionally supplied by the app. Do not hard-code a drive letter or assume access to a desktop Windows user directory.
-
-## What this implementation does
-
-- Creates `AppData/Local`, `AppData/LocalLow`, and `AppData/Roaming`.
-- Creates Desktop, Documents, Downloads, Saved Games, Pictures, Music, and Videos.
-- Sets `USERPROFILE`, `APPDATA`, and `LOCALAPPDATA` in the current process on Windows.
-- Sets `HOMEDRIVE` and `HOMEPATH` when the package storage path has a drive root.
-- Returns errors instead of silently claiming success.
-
-## Important limitations
-
-- The helper is not yet connected to SteamBox's app startup or game launcher.
-- Environment variables affect the current process and normally its subsequently launched child processes; they do not redirect Windows Known Folder APIs.
-- Full Known Folder redirection and filesystem path translation require additional compatibility work.
-- Xbox UWP/Dev Mode restrictions may prevent launching arbitrary Win32 child processes or applying all expected environment behavior. Test on the actual Xbox target.
+- This helper is not yet connected to SteamBox's actual app/game launcher.
+- Environment variables are not equivalent to Known Folder API redirection.
+- It does not intercept arbitrary file APIs or translate every hard-coded Windows path.
+- Xbox UWP/Dev Mode process, filesystem, and capability restrictions still apply.
+- Compatibility must be verified on the target Xbox with each runtime/game type.
 - The helper does not copy, move, or delete existing user data.
