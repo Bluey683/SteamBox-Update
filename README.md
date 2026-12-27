@@ -87,6 +87,14 @@ This is a compatibility directory layout, **not** a player selector or a real Wi
 
 See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox UWP runtime helper](tools/user-profile/README.md). An initial Xbox-specific helper is present, but it is not yet integrated into SteamBox's app/game launcher or tested on a console.
 
+### Win32 API shim registry
+
+- `src/SteamBox.App/Win32ApiRegistry.h/.cpp` provides an explicit allowlist for guest-callable compatibility shims.
+- Register a module/function name or ordinal with a guest thunk address, then pass `Win32ApiRegistry::ResolveCallback` and the registry instance to `ResolveImports`.
+- Module names are matched case-insensitively. Duplicate registrations and zero addresses are rejected.
+- The registry does **not** load Windows DLLs, call `LoadLibrary`/`GetProcAddress`, or implement Win32 APIs by itself. Only addresses supplied by the runtime are eligible.
+- No `KERNEL32.dll`, `USER32.dll`, `ADVAPI32.dll`, or `SHELL32.dll` functions are registered by default. Each shim must be implemented and validated for the Xbox UWP environment before use.
+
 ### Mod loaders
 
 - **BepInEx:** planned per-game investigation for Unity Mono, Unity IL2CPP, and supported .NET-based games.
