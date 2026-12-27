@@ -109,7 +109,7 @@ namespace steambox::graphics
             __uuidof(ID2D1Factory), m_d2dFactory.put_void());
         if (FAILED(m_lastError)) return false;
         m_lastError = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,
-            __uuidof(IDWriteFactory), m_writeFactory.put_void());
+            __uuidof(IDWriteFactory), reinterpret_cast<IUnknown**>(m_writeFactory.put()));
         if (FAILED(m_lastError)) return false;
         m_lastError = m_writeFactory->CreateTextFormat(L"Segoe UI", nullptr,
             DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_STYLE_NORMAL,
