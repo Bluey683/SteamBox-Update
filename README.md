@@ -97,11 +97,11 @@ See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox 
 
 ### Initial KERNEL32 memory and error shims
 
-- `src/SteamBox.App/Kernel32MemoryShims.h/.cpp` adds opt-in wrappers for `GetProcessHeap`, `HeapAlloc`, `HeapFree`, `HeapReAlloc`, `HeapSize`, `GetLastError`, and `SetLastError`.
+- `src/SteamBox.App/Kernel32MemoryShims.h/.cpp` adds opt-in wrappers for `GetProcessHeap`, `HeapAlloc`, `HeapFree`, `HeapReAlloc`, `HeapSize`, `VirtualAlloc`, `VirtualFree`, `VirtualProtect`, `GetLastError`, and `SetLastError`.
 - Register them with `steambox::win32::RegisterKernel32MemoryShims(registry)`; the resulting addresses can be used by the PE import resolver.
 - Heap flags are deliberately restricted to `HEAP_ZERO_MEMORY` for allocation/reallocation and zero for free/size.
 - **x64 only:** these are native x64 ABI entry points, not x86 guest thunks. The wrappers use the app's process heap; they do not isolate game memory.
-- This is a small initial compatibility subset. Availability and behavior of the underlying heap APIs in the Xbox AppContainer must be verified on-device. No file, virtual-memory, process, or thread APIs are implemented yet.
+- Virtual-memory wrappers accept only reserve/commit allocation and release/decommit free operations. Protection flags are allowlisted and writable+executable pages are rejected (W^X). This remains a small compatibility subset: host API availability and AppContainer policy must be verified on-device. No file, process, or thread APIs are implemented yet.
 
 ### Mod loaders
 
