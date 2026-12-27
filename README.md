@@ -255,3 +255,11 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - Handles CoreWindow resize by waiting for GPU work and rebuilding back-buffer views.
 - The backend is currently an optional class and is **not selected by the app startup**; D3D11 remains the active renderer.
 - **Current scope:** the D3D12 backend clears and presents a background surface only. It does not yet draw a supplied game texture, translate D3D11/D3D12 game commands, or run a game's D3D12 renderer. Availability of D3D12, CoreWindow swap-chain support, and the required synchronization APIs must be verified with an Xbox-targeted build and console test.
+
+
+### Renderer initialization fallback
+
+- App startup now attempts the D3D11 CoreWindow renderer first and falls back to the D3D12 CoreWindow renderer if D3D11 initialization fails.
+- The selected backend receives resize and render calls; both backends are reset during app shutdown.
+- Initialization outcomes are sent to the debugger with `OutputDebugStringW`.
+- This is a fallback strategy, not proof that either backend is available on every Xbox OS build. If both fail, the app remains alive but has no working graphics surface; inspect the debugger output and HRESULTs from the renderer classes.
