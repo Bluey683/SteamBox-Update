@@ -1,32 +1,32 @@
 # SteamBox-Update
 
-Recriação e atualização do projeto Steam Box para Xbox, originalmente associado a LeeHinze.
+A rebuild and update of the Steam Box project for Xbox, originally associated with LeeHinze.
 
-> **Status: planejamento e reconstrução.** Os itens descritos neste README são objetivos do projeto; não significam que já estejam implementados ou que todos os jogos funcionem.
+> **Status: planning and reconstruction.** The items described in this README are project goals; they do not mean that features are already implemented or that all games will work.
 
-## Objetivo
+## Goal
 
-Investigar e desenvolver uma solução para executar jogos de PC compatíveis no Xbox, com uma interface adequada ao console e gerenciamento centralizado dos jogos.
+Research and develop a solution for running compatible PC games on Xbox, with a console-friendly interface and centralized game management.
 
-O projeto será reconstruído gradualmente, preservando a referência ao trabalho original e atualizando sua arquitetura conforme os testes no Xbox.
+The project will be rebuilt gradually, preserving credit to the original work while updating its architecture based on testing on Xbox.
 
-## Objetivos de compatibilidade
+## Compatibility goals
 
 ### Steam
 
-- Investigar e corrigir a inicialização do cliente Steam.
-- Avaliar login, conexão e funcionamento dos serviços necessários.
-- Planejar instalação, atualização, verificação e desinstalação de jogos pela biblioteca Steam.
-- Exibir progresso de downloads e espaço de armazenamento.
+- Investigate and fix Steam client startup.
+- Evaluate sign-in, connectivity, and the operation of required services.
+- Plan game installation, updates, file verification, and uninstallation through the Steam library.
+- Display download progress and storage usage.
 
-A instalação de jogos depende de o cliente Steam e seus componentes necessários funcionarem no ambiente de execução do Xbox. Isso ainda precisa ser validado; não é uma funcionalidade garantida.
+Installing games depends on the Steam client and its required components working in the Xbox runtime environment. This has not yet been validated and is not a guaranteed feature.
 
-### Engines e tecnologias de jogos
+### Game engines and technologies
 
-A compatibilidade será avaliada por jogo, versão, arquitetura, dependências e APIs gráficas — não apenas pelo nome da engine.
+Compatibility will be evaluated on a per-game basis, considering the game version, architecture, dependencies, and graphics APIs — not just the engine name.
 
 **3D**
-- Unreal Engine 3, 4 e 5
+- Unreal Engine 3, 4, and 5
 - Unity
 - Godot
 - CryEngine
@@ -34,7 +34,7 @@ A compatibilidade será avaliada por jogo, versão, arquitetura, dependências e
 - Source Engine
 - id Tech
 
-**2D e multiplataforma**
+**2D and cross-platform**
 - GameMaker
 - RPG Maker
 - Construct
@@ -43,54 +43,54 @@ A compatibilidade será avaliada por jogo, versão, arquitetura, dependências e
 - MonoGame
 - SDL
 
-Essas engines são alvos de investigação, não uma promessa de compatibilidade universal.
+These engines are research targets, not a promise of universal compatibility.
 
-## Recursos planejados
+## Planned features
 
-- Interface adaptada para televisão e navegação com controle Xbox.
-- Suporte a controle, teclado e mouse quando disponíveis.
-- Biblioteca e gerenciamento de jogos.
-- Gerenciamento de armazenamento e arquivos.
-- Logs e relatórios de diagnóstico.
-- Identificação de arquitetura e dependências dos jogos.
-- Testes de compatibilidade por jogo e por API gráfica.
+- TV-friendly interface and navigation with an Xbox controller.
+- Controller, keyboard, and mouse support when available.
+- Game library and management.
+- Storage and file management.
+- Logs and diagnostic reports.
+- Game architecture and dependency detection.
+- Compatibility testing per game and graphics API.
 
-## Compatibilidade e limitações
+## Compatibility and limitations
 
-O ambiente do Xbox impõe restrições próprias de execução, permissões, memória, armazenamento e acesso a APIs. Jogos Windows tradicionais podem depender de serviços, drivers, anti-cheat, launchers ou recursos do sistema que não estão disponíveis nesse ambiente.
+The Xbox environment has its own restrictions on execution, permissions, memory, storage, and API access. Traditional Windows games may depend on services, drivers, anti-cheat systems, launchers, or operating system features that are unavailable in this environment.
 
-DirectX 9, DirectX 11, DirectX 12, Vulkan e OpenGL serão avaliados conforme o ambiente realmente permitir. A presença de uma API ou camada de tradução não garante que um jogo funcione.
+DirectX 9, DirectX 11, DirectX 12, Vulkan, and OpenGL will be evaluated according to what the environment actually allows. Having an API or translation layer available does not guarantee that a game will work.
 
-Recursos avançados da Unreal Engine 5, como Nanite e Lumen, exigem avaliação individual e podem não ser suportados.
+Advanced Unreal Engine 5 features such as Nanite and Lumen require individual evaluation and may not be supported.
 
-## Desenvolvimento
+## Development roadmap
 
-O trabalho será dividido em etapas:
+Work will be divided into stages:
 
-1. Inspecionar e documentar a base original disponível.
-2. Definir a arquitetura e os limites do ambiente Xbox.
-3. Criar uma inicialização estável e registrar logs.
-4. Investigar o funcionamento do Steam.
-5. Implementar gerenciamento de biblioteca e instalação, se tecnicamente viável.
-6. Testar jogos representativos de cada engine.
-7. Melhorar compatibilidade, interface e desempenho com base nos resultados.
+1. Inspect and document the available original codebase.
+2. Define the architecture and limitations of the Xbox environment.
+3. Build a stable startup process and logging.
+4. Investigate Steam functionality.
+5. Implement library management and game installation, if technically feasible.
+6. Test representative games from each engine.
+7. Improve compatibility, interface, and performance based on test results.
 
-## Contribuições e testes
+## Contributions and testing
 
-Relatórios de teste devem informar, sempre que possível:
+Whenever possible, test reports should include:
 
-- Modelo do Xbox e versão do sistema.
-- Versão do SteamBox.
-- Nome e versão do jogo.
-- Engine e arquitetura (x86 ou x64).
-- API gráfica utilizada.
-- Logs completos e etapas para reproduzir o problema.
+- Xbox model and system version.
+- SteamBox version.
+- Game name and version.
+- Engine and architecture (x86 or x64).
+- Graphics API used.
+- Complete logs and steps to reproduce the issue.
 
-## Aviso
+## Disclaimer
 
-Este é um projeto independente e experimental. Não é um produto oficial da Valve, Steam, Microsoft, Xbox ou dos fabricantes das engines citadas. Marcas e nomes pertencem aos seus respectivos proprietários.
+This is an independent, experimental project. It is not an official product of Valve, Steam, Microsoft, Xbox, or any of the listed engine developers. All trademarks and names belong to their respective owners.
 
-## Créditos
+## Credits
 
-- Projeto original: LeeHinze.
-- Repositório de atualização e reconstrução: [Bluey683/SteamBox-Update](https://github.com/Bluey683/SteamBox-Update).
+- Original project: LeeHinze.
+- Updated and rebuilt repository: [Bluey683/SteamBox-Update](https://github.com/Bluey683/SteamBox-Update).
