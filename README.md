@@ -2,7 +2,7 @@
 
 A rebuild and update of the Steam Box project for Xbox, originally associated with LeeHinze.
 
-> **Status: planning and reconstruction.** The PE inspector utility is an initial standalone tool; it is not yet integrated into a game launcher, and the project does not claim that all games will work.
+> **Status: experimental native UWP prototype.** The app shell, CoreWindow rendering, initial controller navigation, UserProfile setup, diagnostics, and PE inspection foundations are present. The project has not yet been confirmed by a complete Xbox-targeted build or console test; Steam/game launching is not implemented.
 
 ## Goal
 
@@ -263,3 +263,14 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - The selected backend receives resize and render calls; both backends are reset during app shutdown.
 - Initialization outcomes are sent to the debugger with `OutputDebugStringW`.
 - This is a fallback strategy, not proof that either backend is available on every Xbox OS build. If both fail, the app remains alive but has no working graphics surface; inspect the debugger output and HRESULTs from the renderer classes.
+
+
+### Xbox shell and controller foundation
+
+- The UWP app initializes its Xbox-local compatibility UserProfile asynchronously during app loading and applies `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `TEMP`, and `TMP` to the SteamBox process environment.
+- The D3D11 CoreWindow renderer now draws a basic TV-friendly SteamBox shell menu and the host FPS counter with Direct2D/DirectWrite.
+- The first connected Xbox Gamepad can navigate the menu with D-pad Up/Down and select with A. Menu actions currently report their state to the debugger; the Library and Steam entries are explicitly placeholders.
+- The optional D3D12 fallback still presents only its background surface. The shell menu is currently rendered by the D3D11 backend.
+- Package logo assets can be generated with `tools/package/GenerateAssets.ps1`; see [BUILD.md](BUILD.md) for the current project build steps.
+
+These additions improve the native app shell only. They do not launch Steam, enumerate a Steam library, install PC games, execute guest PE images, or provide a desktop Windows environment.
