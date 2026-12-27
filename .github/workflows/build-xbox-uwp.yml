@@ -23,7 +23,18 @@ jobs:
 
       - name: Build x64 UWP application
         shell: powershell
-        run: msbuild src/SteamBox.App/SteamBox.App.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:WindowsTargetPlatformVersion=10.0.26100.0 /p:AppxPackage=false /verbosity:minimal
+        run: msbuild src/SteamBox.App/SteamBox.App.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:WindowsTargetPlatformVersion=10.0.26100.0 /p:AppxPackage=true /p:AppxBundle=Never /p:AppxPackageSigningEnabled=false /p:AppxPackageDir="${{ github.workspace }}\Appx\Output\" /verbosity:minimal
+
+      - name: Upload unsigned Xbox APPX package
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SteamBox-Xbox-APPX-unsigned
+          path: |
+            Appx/Output/**/*.appx
+            Appx/Output/**/*.msix
+            Appx/Output/**/*.cer
+          if-no-files-found: warn
 
       - name: Upload application build output
         uses: actions/upload-artifact@v4
