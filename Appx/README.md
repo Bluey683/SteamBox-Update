@@ -9,3 +9,11 @@ This directory is reserved for the package output produced by the Xbox UWP GitHu
 - The workflow uploads any generated `.appx`, `.msix`, and certificate files from this output directory.
 
 The packaging target and output layout still need validation by a successful GitHub Actions run.
+
+## MakeAppx.exe
+
+`MakeAppx.exe` is not a source file in this repository. It is Microsoft's Windows SDK packaging utility, installed on the GitHub Actions Windows runner under:
+
+`C:\Program Files (x86)\Windows Kits\10\bin\<SDK version>\x64\MakeAppx.exe`
+
+The workflow now locates and reports the installed tool before building. The Visual C++ UWP packaging targets invoke the SDK packaging pipeline (including MakeAppx) when `AppxPackage=true`; the workflow does not maintain a copied binary in the repository.
