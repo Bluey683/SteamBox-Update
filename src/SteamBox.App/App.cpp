@@ -22,13 +22,16 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
     steambox::graphics::CoreWindowRenderer m_renderer;
     steambox::graphics::CoreWindowD3D12Renderer m_renderer12;
     bool m_usingD3D12{ false };
-    bool m_rendererReady{ false };\n    steambox::diagnostics::PerformanceMonitor m_performance;\n    ULONGLONG m_lastPerformanceLogMs{};
+    bool m_rendererReady{ false };
+    steambox::diagnostics::PerformanceMonitor m_performance;
+    ULONGLONG m_lastPerformanceLogMs{};
 
     void Initialize(CoreApplicationView const&) {}
 
     void SetWindow(CoreWindow const& window)
     {
-        m_window = window;\n        m_performance.Initialize();
+        m_window = window;
+        m_performance.Initialize();
         if (!m_renderer.Initialize(m_window))
         {
             OutputDebugStringW(L"SteamBox: D3D11 initialization failed; trying D3D12.\n");
@@ -85,6 +88,33 @@ struct SteamBoxView final : implements<SteamBoxView, IFrameworkView>
         {
             m_window.Dispatcher().ProcessEvents(
                 CoreProcessEventsOption::ProcessOneAndAllPending);
+
+            const ULONGLONG now = GetTickCount64();
+            if (now - m_lastPerformanceLogMs >= 1000)
+            {
+                m_lastPerformanceLogMs = now;
+                steambox::diagnostics::PerformanceSnapshot metrics{};
+                m_performance.Sample(metrics);
+
+                wchar_t line[512]{};
+                if (metrics.cpuValid)
+                {
+                    swprintf_s(line, L"SteamBox CPU (process): %.1f%%\\n",
+                        metrics.processCpuPercent);
+                    OutputDebugStringW(line);
+                }
+                if (metrics.gpuMemoryValid)
+                {
+                    swprintf_s(line,
+                        L"SteamBox GPU (%s): local memory %.1f / %.1f MiB; non-local %.1f / %.1f MiB\\n",
+                        metrics.gpuAdapterName.c_str(),
+                        metrics.gpuLocalUsageBytes / 1048576.0,
+                        metrics.gpuLocalBudgetBytes / 1048576.0,
+                        metrics.gpuNonLocalUsageBytes / 1048576.0,
+                        metrics.gpuNonLocalBudgetBytes / 1048576.0);
+                    OutputDebugStringW(line);
+                }
+            }
             if (m_rendererReady)
             {
                 if (m_usingD3D12)
