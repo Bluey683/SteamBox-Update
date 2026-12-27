@@ -9,10 +9,11 @@ namespace steambox::abi
         plan.convention = convention;
         plan.argumentCount = argumentCount;
 
-        if (convention != CallingConvention::Cdecl &&
+        if (argumentCount > 16383 ||
+            (convention != CallingConvention::Cdecl &&
             convention != CallingConvention::Stdcall &&
             convention != CallingConvention::Thiscall &&
-            convention != CallingConvention::Fastcall)
+            convention != CallingConvention::Fastcall))
             return plan;
 
         // Variadic x86 functions use caller cleanup; thiscall/fastcall
