@@ -246,3 +246,12 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - A small D3D11 shader samples the supplied texture; the destination is rendered as a viewport and the remaining surface is cleared to the SteamBox background.
 - The method validates source and destination bounds and releases the SRV binding after drawing.
 - This is the host-side texture presentation interface. It does **not** create a game framebuffer, capture another process, translate DirectX/Vulkan/OpenGL, or provide a guest-to-host shared texture bridge. The game/runtime backend must supply a valid texture created on the same D3D11 device (or copy it through an explicitly supported interop path). Shader compilation and Xbox validation remain outstanding.
+
+
+### Direct3D 12 CoreWindow backend (optional)
+
+- `src/SteamBox.App/CoreWindowD3D12Renderer.h/.cpp` adds a separate D3D12 renderer alongside the existing D3D11 renderer.
+- Creates a D3D12 device, direct command queue, two-buffer DXGI CoreWindow swap chain, RTV heap, command allocators/list, and fence-based frame synchronization.
+- Handles CoreWindow resize by waiting for GPU work and rebuilding back-buffer views.
+- The backend is currently an optional class and is **not selected by the app startup**; D3D11 remains the active renderer.
+- **Current scope:** the D3D12 backend clears and presents a background surface only. It does not yet draw a supplied game texture, translate D3D11/D3D12 game commands, or run a game's D3D12 renderer. Availability of D3D12, CoreWindow swap-chain support, and the required synchronization APIs must be verified with an Xbox-targeted build and console test.
