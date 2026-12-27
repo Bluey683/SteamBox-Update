@@ -21,8 +21,7 @@ namespace steambox::graphics
         bool Initialize(Windows::UI::Core::CoreWindow const& window) noexcept;
         bool Resize() noexcept;
         bool Render() noexcept;
-        // Draws a caller-provided D3D11 texture into a pixel-space destination.
-        // Source is a pixel-space rectangle within the texture.
+        void SetMenuSelection(unsigned int selection) noexcept { m_menuSelection = selection % 4; }
         bool PresentTexture(ID3D11ShaderResourceView* texture,
             RECT const& source, RECT const& destination) noexcept;
         HRESULT LastError() const noexcept { return m_lastError; }
@@ -31,20 +30,21 @@ namespace steambox::graphics
     private:
         bool CreateRenderTarget() noexcept;
         bool CreateTexturePipeline() noexcept;
-
         bool CreateFpsOverlayTarget() noexcept;
         void DrawFpsOverlay() noexcept;
         void UpdateFpsCounter() noexcept;
 
         winrt::com_ptr<ID2D1Factory> m_d2dFactory;
         winrt::com_ptr<ID2D1RenderTarget> m_d2dTarget;
-        winrt::com_ptr<ID2D1SolidColorBrush> m_overlayBrush;\n        winrt::com_ptr<ID2D1SolidColorBrush> m_textBrush;
+        winrt::com_ptr<ID2D1SolidColorBrush> m_overlayBrush;
+        winrt::com_ptr<ID2D1SolidColorBrush> m_textBrush;
         winrt::com_ptr<IDWriteFactory> m_writeFactory;
         winrt::com_ptr<IDWriteTextFormat> m_textFormat;
         LARGE_INTEGER m_fpsLastCounter{};
         LARGE_INTEGER m_fpsFrequency{};
         UINT m_fpsFrameCount{};
         float m_fps{};
+        unsigned int m_menuSelection{};
 
         winrt::com_ptr<ID3D11Device> m_device;
         winrt::com_ptr<ID3D11DeviceContext> m_context;
