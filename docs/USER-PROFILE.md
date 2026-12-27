@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned compatibility feature. The directory layout and path-mapping behavior are documented here; no profile filesystem, API shim, or environment-variable setup is implemented yet.
+Initial Xbox/UWP directory-creation and process-environment helper implemented in `tools/user-profile`. It uses `ApplicationData::Current().LocalFolder()` and `Windows.Storage` to create the profile inside package-writable storage. It is not yet integrated into the SteamBox launcher, and full Known Folder/path translation is not implemented.
 
 ## Purpose
 
@@ -31,7 +31,7 @@ UserProfile/
     └── Videos/
 ```
 
-The exact physical root is an implementation detail and must be resolved at runtime from the package's writable storage location. The tree must not be created in a hard-coded drive or assumed Windows account directory.
+The Xbox helper resolves the physical root at runtime from the package's LocalFolder. The tree must not be created in a hard-coded drive or assumed Windows account directory.
 
 ## Windows path compatibility
 
@@ -54,7 +54,7 @@ A complete solution may require a filesystem/path translation layer or compatibl
 - Do not claim that arbitrary desktop Win32 games can access these paths just because the directories exist.
 - Never assume that SteamBox can read or write the real Xbox user's Desktop, Documents, or AppData.
 
-## Example environment mapping
+## Current implementation\n\nThe helper creates Local, LocalLow, Roaming, Temp, Desktop, Documents, Downloads, Saved Games, Pictures, Music, and Videos. It sets `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `TEMP`, and `TMP` for the current process. See [tools/user-profile](../tools/user-profile/README.md) for the Xbox C++/WinRT API and usage.\n\nThis is only the initial runtime helper: it does not yet redirect Known Folder APIs, translate arbitrary hard-coded paths, or integrate with the game launcher.\n\n## Example environment mapping
 
 Illustrative only; actual paths must be obtained from the package at runtime:
 
