@@ -60,3 +60,12 @@ zero-fill areas cleared. It rejects out-of-range and overlapping section layouts
 writing. The destination remains ordinary data memory: this does not apply relocations,
 resolve imports, set executable page permissions, invoke TLS callbacks, or start a PE.
 It is a layout-building stage only, and still requires build and Xbox runtime testing.
+
+## PE import table inspection
+
+PEImports.h/.cpp now inspect the PE import directory for both PE32 and PE32+. The API
+can enumerate imported DLL names and imported functions by name or ordinal, including
+hint values. It validates directory bounds and maps import/name RVAs through the existing
+section parser. This is metadata inspection only: it does not load DLLs, resolve symbols,
+patch the Import Address Table, or bypass the Xbox UWP AppContainer. A missing import or
+unsupported DLL will need an explicit compatibility shim in a later stage.
