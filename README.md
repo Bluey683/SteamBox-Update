@@ -76,6 +76,16 @@ Compatibility will be evaluated on a per-game basis, considering the game versio
 
 These engines are research targets, not a promise of universal compatibility.
 
+### User profiles
+
+- Local profiles with display names and optional avatars.
+- Separate interface, accessibility, and controller preferences.
+- Per-game launch options, compatibility notes, and mod-loader settings.
+- Profile validation, safe backups, and explicit delete confirmation.
+- Steam credentials and Xbox account identity remain separate and are never stored in profile files.
+
+See [User Profile design](docs/USER-PROFILE.md). Profile management is planned; it is not yet implemented in the launcher.
+
 ### Mod loaders
 
 - **BepInEx:** planned per-game investigation for Unity Mono, Unity IL2CPP, and supported .NET-based games.
