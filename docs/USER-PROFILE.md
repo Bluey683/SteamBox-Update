@@ -1,83 +1,92 @@
-# User Profiles
+# Windows-Compatible User Profile
 
 ## Status
 
-User profile support is a planned SteamBox feature. The repository does not yet contain a launcher UI or a profile-management implementation.
+Planned compatibility feature. The directory layout and path-mapping behavior are documented here; no profile filesystem, API shim, or environment-variable setup is implemented yet.
 
 ## Purpose
 
-A SteamBox user profile keeps launcher preferences and per-user game-management data together. Profiles are local to the SteamBox package unless a future, explicitly designed sync feature is added.
+SteamBox needs a Windows-style per-user directory tree so compatible games and tools can find the locations they normally expect on Windows. This is not a player/account selector and does not create a real Windows or Xbox OS account.
 
-## Planned profile data
+## Proposed directory layout
 
-Each profile may contain:
+The profile root will live inside SteamBox's permitted package storage, for example:
 
-- A unique internal ID.
-- Display name and optional avatar.
-- Interface language and accessibility preferences.
-- Controller, keyboard, and mouse preferences.
-- Per-game launch options and compatibility notes.
-- Per-game mod-loader settings, including BepInEx state where supported.
-- Library presentation preferences and recently played entries.
-
-Save-game files should remain under each game's own save-data location unless a game-specific backup feature is explicitly enabled. The profile should store references and metadata rather than silently moving or duplicating saves.
-
-## Example profile document
-
-This is an illustrative data shape, not an implemented or finalized API:
-
-```json
-{
-  "schemaVersion": 1,
-  "profileId": "local-default",
-  "displayName": "Player",
-  "avatar": null,
-  "preferences": {
-    "language": "en-US",
-    "controllerEnabled": true
-  },
-  "games": {
-    "example-game-id": {
-      "launchOptions": "",
-      "compatibilityProfile": "default",
-      "modLoader": {
-        "name": "BepInEx",
-        "enabled": false
-      }
-    }
-  }
-}
+```text
+UserProfile/
+└── Default/
+    ├── AppData/
+    │   ├── Local/
+    │   ├── LocalLow/
+    │   └── Roaming/
+    ├── Desktop/
+    ├── Documents/
+    ├── Downloads/
+    ├── Favorites/
+    ├── Links/
+    ├── Music/
+    ├── Pictures/
+    ├── Saved Games/
+    ├── Searches/
+    └── Videos/
 ```
 
-## Planned behavior
+The exact physical root is an implementation detail and must be resolved at runtime from the package's writable storage location. The tree must not be created in a hard-coded drive or assumed Windows account directory.
 
-1. Create a default profile on first launch.
-2. Allow the user to create, rename, select, and delete local profiles.
-3. Confirm before deleting a profile and explain whether associated settings or backups will be removed.
-4. Keep each profile's preferences isolated.
-5. Validate profile data and handle unknown schema versions safely.
-6. Write changes atomically and keep a recoverable backup.
-7. Never store Steam passwords, authentication tokens, or other credentials in the profile.
-8. Do not claim that profile switching changes the signed-in Xbox or Steam account. Those identities are managed separately by their respective platforms.
+## Windows path compatibility
 
-## Xbox storage and security
+For each launched game, SteamBox should provide a consistent virtual user profile:
 
-- Store profile data in the app's permitted per-user package storage, such as LocalState.
-- Do not assume access to another Xbox user's data or to arbitrary locations outside the package sandbox.
-- Treat imported profile files as untrusted input; validate lengths, types, paths, and schema versions.
-- Do not allow profile fields to construct arbitrary filesystem paths without normalization and containment checks.
-- Backups and exports should require an explicit user action.
+- Set compatible environment variables such as `USERPROFILE`, `APPDATA`, and `LOCALAPPDATA` to the mapped profile locations when the launch environment supports doing so.
+- Map common Windows known-folder paths (Documents, Saved Games, Desktop, Downloads, Pictures, Music, and Videos) to the corresponding directories under this profile.
+- Preserve expected separation between `AppData\Local`, `AppData\LocalLow`, and `AppData\Roaming`.
+- Normalize path separators and handle case-insensitive Windows-style path comparisons where the compatibility layer controls file access.
+- Create required directories before launch and report filesystem/path errors in the log.
+- Keep each game's data in its expected location; do not silently redirect every save or configuration file into one shared folder.
+
+A complete solution may require a filesystem/path translation layer or compatible implementations of Windows known-folder APIs. Setting environment variables alone is not sufficient for every game.
+
+## Xbox/UWP constraints
+
+- The physical profile must remain inside storage the SteamBox package is allowed to access, such as its writable app data area.
+- This is a compatibility profile, not access to the Xbox system's real Windows user profile.
+- Xbox UWP/Dev Mode may restrict process creation, environment configuration, filesystem APIs, DLL loading, and access to known folders. Each mechanism must be tested on the actual target.
+- Do not claim that arbitrary desktop Win32 games can access these paths just because the directories exist.
+- Never assume that SteamBox can read or write the real Xbox user's Desktop, Documents, or AppData.
+
+## Example environment mapping
+
+Illustrative only; actual paths must be obtained from the package at runtime:
+
+| Windows variable / folder | Profile destination |
+|---|---|
+| `USERPROFILE` | `UserProfile\Default` |
+| `APPDATA` | `UserProfile\Default\AppData\Roaming` |
+| `LOCALAPPDATA` | `UserProfile\Default\AppData\Local` |
+| `Documents` | `UserProfile\Default\Documents` |
+| `Saved Games` | `UserProfile\Default\Saved Games` |
+| `Desktop` | `UserProfile\Default\Desktop` |
+| `Downloads` | `UserProfile\Default\Downloads` |
 
 ## Acceptance tests
 
-- First launch creates one valid default profile.
-- Multiple profiles retain separate preferences.
-- Switching profiles does not expose another profile's settings.
-- Rename, delete, and cancellation flows behave correctly.
-- Corrupt or unsupported profile files fail safely and do not overwrite the last valid profile.
-- Profile data survives app restart and package updates where Xbox storage rules permit.
-- No Steam or Xbox credentials are written to profile files.
+- First launch creates the directory tree in package-writable storage.
+- All configured environment variables resolve to existing directories.
+- Games writing to Local, LocalLow, Roaming, Documents, and Saved Games do not collide.
+- Paths containing spaces and non-ASCII characters work.
+- Restarting SteamBox preserves profile files.
+- A game cannot escape the profile/package storage through path traversal.
+- Unsupported Windows APIs or inaccessible known folders produce clear diagnostics rather than false success.
+- Tests are repeated on Xbox Dev Mode; desktop Windows tests alone do not establish Xbox compatibility.
 
-## Implementation boundary
+## Security and data handling
 
-Profile management is independent of Steam sign-in and Xbox account management. It should be integrated into the launcher only after the Xbox app shell and its permitted storage behavior are established.
+- Treat game-generated files as untrusted data.
+- Normalize and validate paths before creating, reading, or deleting files.
+- Do not store Steam passwords, authentication tokens, or Xbox credentials in this directory.
+- Do not delete user data during cleanup or uninstall without an explicit confirmation and clear scope.
+
+## References
+
+- Microsoft UWP app data: https://learn.microsoft.com/windows/uwp/app-settings/store-and-retrieve-app-data
+- Microsoft Known Folders: https://learn.microsoft.com/windows/win32/shell/known-folders
