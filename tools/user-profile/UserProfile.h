@@ -2,7 +2,10 @@
 
 #include <filesystem>
 #include <string>
-#include <vector>
+
+#ifdef _WIN32
+#include <winrt/Windows.Foundation.h>
+#endif
 
 namespace steambox::profile {
 
@@ -12,6 +15,7 @@ struct UserProfilePaths {
     std::filesystem::path local_app_data;
     std::filesystem::path local_low;
     std::filesystem::path roaming;
+    std::filesystem::path temp;
     std::filesystem::path desktop;
     std::filesystem::path documents;
     std::filesystem::path downloads;
@@ -21,14 +25,21 @@ struct UserProfilePaths {
     std::filesystem::path videos;
 };
 
-// Creates the Windows-like directory tree beneath an app-writable root.
-// The caller must pass a path obtained from the Xbox/UWP package storage API.
+struct UserProfileResult {
+    bool success{false};
+    UserProfilePaths paths;
+    std::wstring error;
+};
+
+#ifdef _WIN32
+winrt::Windows::Foundation::IAsyncOperation<UserProfileResult>
+CreateXboxUserProfileAsync();
+#endif
+
 bool CreateUserProfile(const std::filesystem::path& writable_app_root,
                        UserProfilePaths& output,
                        std::wstring& error);
 
-// Sets process environment variables. Child processes inherit these values
-// when launched normally. This does not implement Known Folder API redirection.
 bool ApplyProcessEnvironment(const UserProfilePaths& paths,
                              std::wstring& error);
 
