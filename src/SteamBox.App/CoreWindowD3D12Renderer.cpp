@@ -1,6 +1,7 @@
 #include "CoreWindowD3D12Renderer.h"
 
 #include <Windows.h>
+#include <limits>
 
 using namespace winrt;
 using namespace Windows::UI::Core;
@@ -278,12 +279,22 @@ namespace steambox::graphics
         rtv.ptr += static_cast<SIZE_T>(m_frameIndex) * m_rtvDescriptorSize;
         m_commandList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
 
+        D3D12_RESOURCE_DESC backBufferDesc = frame.backBuffer->GetDesc();
+        if (backBufferDesc.Width == 0 || backBufferDesc.Height == 0 ||
+            backBufferDesc.Width > static_cast<UINT64>((std::numeric_limits<LONG>::max)()) ||
+            backBufferDesc.Height > static_cast<UINT64>((std::numeric_limits<LONG>::max)()))
+        {
+            m_lastError = E_INVALIDARG;
+            return false;
+        }
+
         D3D12_VIEWPORT viewport{};
-        viewport.Width = 1.0f;
-        viewport.Height = 1.0f;
+        viewport.Width = static_cast<FLOAT>(backBufferDesc.Width);
+        viewport.Height = static_cast<FLOAT>(backBufferDesc.Height);
         viewport.MinDepth = 0.0f;
         viewport.MaxDepth = 1.0f;
-        D3D12_RECT scissor{ 0, 0, 1, 1 };
+        D3D12_RECT scissor{ 0, 0, static_cast<LONG>(backBufferDesc.Width),
+            static_cast<LONG>(backBufferDesc.Height) };
         m_commandList->RSSetViewports(1, &viewport);
         m_commandList->RSSetScissorRects(1, &scissor);
         constexpr FLOAT background[4]{ 0.025f, 0.035f, 0.055f, 1.0f };
