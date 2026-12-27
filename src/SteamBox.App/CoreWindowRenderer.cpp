@@ -278,22 +278,22 @@ namespace steambox::graphics
 
     void CoreWindowRenderer::DrawFpsOverlay() noexcept
     {
-        if (!m_d2dTarget || !m_overlayBrush || !m_textFormat) return;
+        if (!m_d2dTarget || !m_overlayBrush || !m_textBrush || !m_textFormat) return;
         wchar_t label[64]{};
         swprintf_s(label, L"FPS  %.0f", m_fps);
 
-        m_d2dTarget->BeginDraw();
+        if (m_context)\n        {\n            m_context->OMSetRenderTargets(0, nullptr, nullptr);\n            m_context->Flush();\n        }\n        m_d2dTarget->BeginDraw();
         const D2D1_RECT_F panel = D2D1::RectF(18.0f, 18.0f, 164.0f, 62.0f);
         m_d2dTarget->FillRectangle(panel, m_overlayBrush.get());
         const D2D1_RECT_F text = D2D1::RectF(28.0f, 23.0f, 154.0f, 57.0f);
         m_d2dTarget->DrawText(label, static_cast<UINT32>(wcslen(label)),
-            m_textFormat.get(), text, m_overlayBrush.get());
+            m_textFormat.get(), text, m_textBrush.get());
         const HRESULT drawResult = m_d2dTarget->EndDraw();
         if (FAILED(drawResult))
         {
             m_lastError = drawResult;
             m_d2dTarget = nullptr;
-            m_overlayBrush = nullptr;
+            m_overlayBrush = nullptr;\n            m_textBrush = nullptr;
         }
     }
 
