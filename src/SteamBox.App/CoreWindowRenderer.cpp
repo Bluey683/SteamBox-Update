@@ -249,7 +249,10 @@ namespace steambox::graphics
         if (FAILED(m_lastError)) return false;
 
         m_lastError = m_d2dTarget->CreateSolidColorBrush(
-            D2D1::ColorF(0.05f, 0.05f, 0.05f, 0.82f), m_overlayBrush.put());
+            D2D1::ColorF(0.035f, 0.045f, 0.065f, 0.94f), m_overlayBrush.put());
+        if (FAILED(m_lastError)) return false;
+        m_lastError = m_d2dTarget->CreateSolidColorBrush(
+            D2D1::ColorF(0.45f, 0.95f, 0.62f, 1.0f), m_textBrush.put());
         return SUCCEEDED(m_lastError);
     }
 
@@ -279,21 +282,58 @@ namespace steambox::graphics
     void CoreWindowRenderer::DrawFpsOverlay() noexcept
     {
         if (!m_d2dTarget || !m_overlayBrush || !m_textBrush || !m_textFormat) return;
-        wchar_t label[64]{};
-        swprintf_s(label, L"FPS  %.0f", m_fps);
 
-        if (m_context)\n        {\n            m_context->OMSetRenderTargets(0, nullptr, nullptr);\n            m_context->Flush();\n        }\n        m_d2dTarget->BeginDraw();
-        const D2D1_RECT_F panel = D2D1::RectF(18.0f, 18.0f, 164.0f, 62.0f);
-        m_d2dTarget->FillRectangle(panel, m_overlayBrush.get());
-        const D2D1_RECT_F text = D2D1::RectF(28.0f, 23.0f, 154.0f, 57.0f);
-        m_d2dTarget->DrawText(label, static_cast<UINT32>(wcslen(label)),
-            m_textFormat.get(), text, m_textBrush.get());
+        wchar_t fpsLabel[64]{};
+        swprintf_s(fpsLabel, L"FPS  %.0f", m_fps);
+
+        if (m_context)
+        {
+            m_context->OMSetRenderTargets(0, nullptr, nullptr);
+            m_context->Flush();
+        }
+
+        m_d2dTarget->BeginDraw();
+
+        // Console-friendly shell surface. These entries are navigation placeholders,
+        // not claims that Steam or desktop games can already be launched.
+        m_d2dTarget->FillRectangle(D2D1::RectF(54.0f, 72.0f, 570.0f, 438.0f),
+            m_overlayBrush.get());
+
+        const wchar_t* title = L"STEAMBOX";
+        m_d2dTarget->DrawText(title, static_cast<UINT32>(wcslen(title)),
+            m_textFormat.get(), D2D1::RectF(88.0f, 94.0f, 500.0f, 146.0f),
+            m_textBrush.get());
+
+        const wchar_t* items[4] = {
+            L"Game Library  (not connected)",
+            L"Steam  (runtime not available)",
+            L"Settings",
+            L"Diagnostics"
+        };
+        for (unsigned int i = 0; i < 4; ++i)
+        {
+            wchar_t line[96]{};
+            swprintf_s(line, L"%s %s", i == m_menuSelection ? L">" : L" ",
+                items[i]);
+            const float top = 174.0f + static_cast<float>(i) * 58.0f;
+            m_d2dTarget->DrawText(line, static_cast<UINT32>(wcslen(line)),
+                m_textFormat.get(), D2D1::RectF(96.0f, top, 530.0f, top + 46.0f),
+                m_textBrush.get());
+        }
+
+        m_d2dTarget->FillRectangle(D2D1::RectF(18.0f, 18.0f, 164.0f, 62.0f),
+            m_overlayBrush.get());
+        m_d2dTarget->DrawText(fpsLabel, static_cast<UINT32>(wcslen(fpsLabel)),
+            m_textFormat.get(), D2D1::RectF(28.0f, 23.0f, 154.0f, 57.0f),
+            m_textBrush.get());
+
         const HRESULT drawResult = m_d2dTarget->EndDraw();
         if (FAILED(drawResult))
         {
             m_lastError = drawResult;
             m_d2dTarget = nullptr;
-            m_overlayBrush = nullptr;\n            m_textBrush = nullptr;
+            m_overlayBrush = nullptr;
+            m_textBrush = nullptr;
         }
     }
 
