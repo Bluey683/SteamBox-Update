@@ -17,6 +17,20 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Locate Windows SDK MakeAppx
+        shell: powershell
+        run: |
+          $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin"
+          $makeAppx = Get-ChildItem -Path $sdkRoot -Filter MakeAppx.exe -Recurse -ErrorAction Stop |
+            Where-Object { $_.FullName -match "\\x64\\MakeAppx\.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $makeAppx) {
+            throw "MakeAppx.exe was not found in the installed Windows 10/11 SDK."
+          }
+          Write-Host "Using Windows SDK tool: $($makeAppx.FullName)"
+          & $makeAppx.FullName 2>&1 | Select-Object -First 8
+
       - name: Generate UWP manifest logos
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/package/GenerateAssets.ps1
