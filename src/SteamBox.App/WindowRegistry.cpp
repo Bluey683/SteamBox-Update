@@ -2,6 +2,7 @@
 
 #include <limits>
 #include <utility>
+#include <cstdint>
 
 namespace steambox::win32
 {
@@ -69,9 +70,14 @@ namespace steambox::win32
         std::lock_guard<std::mutex> lock(m_mutex);
         auto it = m_windows.find(HandleKey(window));
         if (it == m_windows.end()) return false;
-        const LONG width = it->second.bounds.right - it->second.bounds.left;
-        const LONG height = it->second.bounds.bottom - it->second.bounds.top;
-        *rect = RECT{ 0, 0, width, height };
+        const auto width = static_cast<std::int64_t>(it->second.bounds.right) -
+            static_cast<std::int64_t>(it->second.bounds.left);
+        const auto height = static_cast<std::int64_t>(it->second.bounds.bottom) -
+            static_cast<std::int64_t>(it->second.bounds.top);
+        if (width > (std::numeric_limits<LONG>::max)() ||
+            height > (std::numeric_limits<LONG>::max)())
+            return false;
+        *rect = RECT{ 0, 0, static_cast<LONG>(width), static_cast<LONG>(height) };
         return true;
     }
 
