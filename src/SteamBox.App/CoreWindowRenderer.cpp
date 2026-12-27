@@ -105,9 +105,8 @@ namespace steambox::graphics
             Reset();
             return false;
         }
-        D2D1_FACTORY_OPTIONS d2dOptions{};
         m_lastError = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,
-            __uuidof(ID2D1Factory), &d2dOptions, m_d2dFactory.put_void());
+            __uuidof(ID2D1Factory), m_d2dFactory.put_void());
         if (FAILED(m_lastError)) return false;
         m_lastError = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,
             __uuidof(IDWriteFactory), m_writeFactory.put_void());
