@@ -25,7 +25,9 @@
     <ClInclude Include="DiagnosticLog.h" /><ClInclude Include="..\..\tools\user-profile\UserProfile.h" /><ClInclude Include="PerformanceMonitor.h" /><ClInclude Include="SteamStartupGuard.h" /><ClInclude Include="SteamBootstrap.h" /><ClInclude Include="SteamGameLibrary.h" /><ClInclude Include="SteamLaunchArgs.h" /><ClInclude Include="CoreWindowD3D12Renderer.h" /><ClInclude Include="CoreWindowRenderer.h" /><ClInclude Include="GuestAbi.h" /><ClInclude Include="X86ThunkPlan.h" /><ClInclude Include="X86CallPlan.h" /><ClInclude Include="JitRuntime.h" /><ClInclude Include="X86Decoder.h" /><ClInclude Include="PEImageInfo.h" /><ClInclude Include="PEImageLayout.h" /><ClInclude Include="PEImports.h" /><ClInclude Include="PERelocations.h" /><ClInclude Include="PEImportResolver.h" /><ClInclude Include="Win32ApiRegistry.h" /><ClInclude Include="Kernel32MemoryShims.h" /><ClInclude Include="WinRTRuntime.h" /><ClInclude Include="WindowRegistry.h" /><ClInclude Include="WindowPresentation.h" />
   </ItemGroup>
   <ItemGroup>
-    <Midl Include="App.idl"><AdditionalOptions>/winrt %(AdditionalOptions)</AdditionalOptions></Midl>
+    <Midl Include="App.idl">
+      <AdditionalOptions>/winrt /metadata_dir &quot;$(WindowsSdkDir)UnionMetadata\$(WindowsTargetPlatformVersion)&quot; %(AdditionalOptions)</AdditionalOptions>
+    </Midl>
   </ItemGroup>
   <ItemGroup><None Include="..\..\Package.appxmanifest" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
