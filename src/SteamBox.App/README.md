@@ -51,3 +51,12 @@ range fit inside the supplied file buffer.
 
 These routines are for inspection and validation only. They do not map sections into
 memory, apply relocations, resolve imports, run TLS callbacks, or execute the image.
+
+## PE image layout builder
+
+The app now includes PEImageLayout.h/.cpp. BuildImageLayout() copies validated PE headers
+and section raw bytes into a caller-owned buffer sized to SizeOfImage, leaving virtual
+zero-fill areas cleared. It rejects out-of-range and overlapping section layouts before
+writing. The destination remains ordinary data memory: this does not apply relocations,
+resolve imports, set executable page permissions, invoke TLS callbacks, or start a PE.
+It is a layout-building stage only, and still requires build and Xbox runtime testing.
