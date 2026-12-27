@@ -103,6 +103,15 @@ See [Windows-compatible UserProfile design](docs/USER-PROFILE.md) and the [Xbox 
 - **x64 only:** these are native x64 ABI entry points, not x86 guest thunks. The wrappers use the app's process heap; they do not isolate game memory.
 - Virtual-memory wrappers accept only reserve/commit allocation and release/decommit free operations. Protection flags are allowlisted and writable+executable pages are rejected (W^X). This remains a small compatibility subset: host API availability and AppContainer policy must be verified on-device. No file, process, or thread APIs are implemented yet.
 
+
+### Win32 HWND compatibility foundation
+
+- `src/SteamBox.App/WindowRegistry.h/.cpp` provides an internal registry of opaque virtual `HWND` handles for compatibility layers.
+- Supports creating/destroying virtual windows, visibility state, handle validation, and client/window rectangle queries.
+- Virtual handles are identifiers only: they are never dereferenced or passed to USER32. This does not create desktop windows and does not yet implement imported `CreateWindowExW`, `ShowWindow`, `DestroyWindow`, `DefWindowProcW`, or the Win32 message queue.
+- The intended Xbox integration is to associate the primary virtual window with the app's existing `CoreWindow` and route permitted drawing/input through that surface. Independent top-level Win32 windows are not assumed to be available in UWP.
+- This is an initial x64-oriented foundation; it is not yet connected to the PE import resolver or the app's `CoreWindow`, and requires compilation and Xbox validation.
+
 ### WinRT runtime bridge
 
 - `src/SteamBox.App/WinRTRuntime.h/.cpp` adds opt-in native x64 ABI shims for `RoInitialize`, `RoUninitialize`, `RoGetActivationFactory`, `RoActivateInstance`, `WindowsCreateString`, `WindowsDeleteString`, `WindowsGetStringRawBuffer`, `WindowsDuplicateString`, `WindowsStringHasEmbeddedNull`, and `WindowsCompareStringOrdinal`.
