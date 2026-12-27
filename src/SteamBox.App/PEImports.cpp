@@ -108,7 +108,10 @@ bool GetImportSymbol(const void* data, std::size_t size, const ImageInfo& image,
     const std::uint64_t mask = is64 ? 0x7fffffffffffffffull : 0x7fffffffull;
     const std::uint64_t maxValue = is64 ? UINT64_MAX : 0xffffffffull;
     if (symbolIndex > (maxValue - module.lookup_table_rva) / width) return false;
-    const std::uint32_t thunkRva = module.lookup_table_rva + symbolIndex * static_cast<std::uint32_t>(width);
+    const std::uint64_t thunkRvaWide = static_cast<std::uint64_t>(module.lookup_table_rva) +
+                                       static_cast<std::uint64_t>(symbolIndex) * width;
+    if (thunkRvaWide > 0xffffffffull) return false;
+    const std::uint32_t thunkRva = static_cast<std::uint32_t>(thunkRvaWide);
     std::uint32_t thunkOffset = 0;
     if (!RvaToFileOffset(data, size, image, thunkRva, thunkOffset)) return false;
     const auto* p = static_cast<const std::uint8_t*>(data);
