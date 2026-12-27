@@ -1,6 +1,8 @@
 #include "CoreWindowRenderer.h"
 #include "DiagnosticLog.h"
 
+#include <cwchar>
+
 #include <array>
 #include <d3dcompiler.h>
 #include <cstdint>
