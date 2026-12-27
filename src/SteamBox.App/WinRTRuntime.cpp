@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 #include <roapi.h>
+#include <inspectable.h>
 #include <winstring.h>
 #include "WinRTRuntime.h"
 #include <cstdint>
