@@ -18,7 +18,7 @@ namespace steambox::graphics
         CoreWindowRenderer(CoreWindowRenderer const&) = delete;
         CoreWindowRenderer& operator=(CoreWindowRenderer const&) = delete;
 
-        bool Initialize(Windows::UI::Core::CoreWindow const& window) noexcept;
+        bool Initialize(winrt::Windows::UI::Core::CoreWindow const& window) noexcept;
         bool Resize() noexcept;
         bool Render() noexcept;
         void SetMenuSelection(unsigned int selection) noexcept { m_menuSelection = selection % 4; }
