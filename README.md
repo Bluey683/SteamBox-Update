@@ -76,6 +76,15 @@ Compatibility will be evaluated on a per-game basis, considering the game versio
 
 These engines are research targets, not a promise of universal compatibility.
 
+### Mod loaders
+
+- **BepInEx:** planned per-game investigation for Unity Mono, Unity IL2CPP, and supported .NET-based games.
+- Detect the game's runtime and PE architecture before selecting a matching BepInEx distribution.
+- Provide backup, installation confirmation, logs, and rollback.
+- Xbox UWP/Dev Mode compatibility is unverified; no BepInEx loader is currently bundled or integrated.
+
+See [BepInEx integration plan](docs/BEPINEX.md).
+
 ## Planned features
 
 - TV-friendly interface and navigation with an Xbox controller.
@@ -85,6 +94,7 @@ These engines are research targets, not a promise of universal compatibility.
 - Logs and diagnostic reports.
 - PE format, machine architecture, and dependency detection.
 - Compatibility testing per game and graphics API.
+- Per-game mod-loader setup where technically supported.
 
 ## Compatibility and limitations
 
@@ -104,8 +114,9 @@ Work will be divided into stages:
 4. Integrate PE format and machine architecture detection into the launcher.
 5. Investigate Steam functionality.
 6. Implement library management and game installation, if technically feasible.
-7. Test representative games from each engine and executable architecture.
-8. Improve compatibility, interface, and performance based on test results.
+7. Research per-game mod-loader installation, starting with BepInEx.
+8. Test representative games from each engine and executable architecture.
+9. Improve compatibility, interface, and performance based on test results.
 
 ## Contributions and testing
 
@@ -116,6 +127,8 @@ Whenever possible, test reports should include:
 - Game name and version.
 - Engine and executable format (PE32 or PE32+).
 - Machine architecture (x86, x64, ARM, or ARM64).
+- Runtime (Mono, IL2CPP, or other .NET runtime).
+- Mod loader and version, if applicable.
 - Graphics API used.
 - Complete logs and steps to reproduce the issue.
 
