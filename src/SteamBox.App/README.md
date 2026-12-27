@@ -37,3 +37,17 @@ The project now includes `X86Decoder.h/.cpp` and compiles the decoder into the U
 ## PE32 and PE32+ detection
 
 The UWP app now includes `PEImageInfo.h/.cpp`. `steambox::pe::InspectImage()` validates the DOS/PE signatures and optional-header bounds, then identifies PE32 (`0x010B`) or PE32+ (`0x020B`) and reports the COFF machine type (x86, x64, ARM, ARM64, or unknown). This is header inspection only: it does not load, execute, or translate a PE image. Format and machine architecture are checked separately; detecting PE32/PE32+ does not imply that every architecture can run on Xbox.
+
+## PE section table and RVA mapping
+
+The PE parser now also records the section count, section-table offset, SizeOfImage,
+and SizeOfHeaders. It validates that the section table and each section's raw-data
+range fit inside the supplied file buffer.
+
+- GetSectionInfo() reads a section name, virtual address/size, raw offset/size,
+  and characteristics.
+- RvaToFileOffset() maps an RVA to bytes actually present in the file, including
+  header RVAs. It rejects RVAs that refer only to zero-filled virtual data.
+
+These routines are for inspection and validation only. They do not map sections into
+memory, apply relocations, resolve imports, run TLS callbacks, or execute the image.
