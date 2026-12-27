@@ -69,10 +69,10 @@ bool CreateUserProfile(const std::filesystem::path& writable_app_root,
 }
 
 #ifdef _WIN32
-winrt::Windows::Foundation::IAsyncOperation<UserProfileResult>
-CreateXboxUserProfileAsync() {
+winrt::Windows::Foundation::IAsyncAction
+CreateXboxUserProfileAsync(UserProfilePaths& output, std::wstring& error) {
     using namespace winrt::Windows::Storage;
-    UserProfileResult result;
+    error.clear();
 
     try {
         const StorageFolder localFolder = ApplicationData::Current().LocalFolder();
@@ -121,26 +121,25 @@ CreateXboxUserProfileAsync() {
             co_await root.CreateFolderAsync(
                 L"Videos", CreationCollisionOption::OpenIfExists);
 
-        result.paths.root = root.Path().c_str();
-        result.paths.app_data = appData.Path().c_str();
-        result.paths.local_app_data = local.Path().c_str();
-        result.paths.local_low = localLow.Path().c_str();
-        result.paths.roaming = roaming.Path().c_str();
-        result.paths.temp = temp.Path().c_str();
-        result.paths.desktop = desktop.Path().c_str();
-        result.paths.documents = documents.Path().c_str();
-        result.paths.downloads = downloads.Path().c_str();
-        result.paths.saved_games = savedGames.Path().c_str();
-        result.paths.pictures = pictures.Path().c_str();
-        result.paths.music = music.Path().c_str();
-        result.paths.videos = videos.Path().c_str();
-        result.success = true;
+        output.root = root.Path().c_str();
+        output.app_data = appData.Path().c_str();
+        output.local_app_data = local.Path().c_str();
+        output.local_low = localLow.Path().c_str();
+        output.roaming = roaming.Path().c_str();
+        output.temp = temp.Path().c_str();
+        output.desktop = desktop.Path().c_str();
+        output.documents = documents.Path().c_str();
+        output.downloads = downloads.Path().c_str();
+        output.saved_games = savedGames.Path().c_str();
+        output.pictures = pictures.Path().c_str();
+        output.music = music.Path().c_str();
+        output.videos = videos.Path().c_str();
     } catch (const winrt::hresult_error& exception) {
-        result.error = exception.message().c_str();
+        error = exception.message().c_str();
     } catch (...) {
-        result.error = L"Unexpected error while creating the Xbox UserProfile.";
+        error = L"Unexpected error while creating the Xbox UserProfile.";
     }
-    co_return result;
+    co_return;
 }
 #endif
 
