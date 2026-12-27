@@ -274,3 +274,12 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - Package logo assets can be generated with `tools/package/GenerateAssets.ps1`; see [BUILD.md](BUILD.md) for the current project build steps.
 
 These additions improve the native app shell only. They do not launch Steam, enumerate a Steam library, install PC games, execute guest PE images, or provide a desktop Windows environment.
+
+
+### Steam installed-games folder discovery
+
+- SteamBox scans the app-local path `Steam/SteamClient/steamapps/common` under `ApplicationData::Current().LocalFolder()`.
+- Each immediate subfolder is listed as a possible installed game. A bounded search (up to four nested directory levels) looks for an `.exe` and records its path for later compatibility checks.
+- The scanner is read-only: it does not launch executables, install games, or access arbitrary external drives.
+- The folder must be populated inside SteamBox's own writable package storage. This does not automatically discover a Steam installation elsewhere on the Xbox or grant access to another app's files.
+- Results currently go to debugger logs; the interactive library UI and game-launch pipeline are not yet connected.
