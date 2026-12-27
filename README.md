@@ -223,3 +223,11 @@ This pass makes conservative changes based on source inspection; it is not a sub
 - WinRT wrappers call host WinRT APIs and remain subject to available runtime classes, API contracts, COM ABI, and AppContainer capabilities.
 - No claim of game, Steam client, BepInEx, arbitrary Win32 window, or x86 execution compatibility is made.
 
+
+### Fullscreen window presentation
+
+- `src/SteamBox.App/WindowPresentation.h/.cpp` computes source/destination rectangles for presenting virtual Win32 windows inside the app's single Xbox `CoreWindow`.
+- Modes: `Fit` (preserve aspect ratio and letterbox/pillarbox), `Fill` (cover the screen and crop source edges), `Stretch` (fill the screen with possible distortion), and `IntegerFit` (integer scaling where possible).
+- A normal-sized virtual window can therefore be presented across the full app surface instead of being displayed as a small desktop-style window.
+- **Current scope: geometry only.** The helper does not create a swapchain, draw pixels, change the Xbox display mode, or connect to a renderer. The rendering backend must use the calculated rectangles and clear the unused bars for `Fit`. Fullscreen presentation is not yet end-to-end implemented or tested on Xbox.
+
