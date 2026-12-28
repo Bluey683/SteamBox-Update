@@ -294,7 +294,7 @@ struct SteamBoxViewSource : implements<SteamBoxViewSource, IFrameworkViewSource>
 
 int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 {
-    OutputDebugStringW(L"[SteamBox] wWinMain entered.\\n");
+    OutputDebugStringW(L"[SteamBox] wWinMain entered.\n");
     try
     {
         init_apartment(apartment_type::single_threaded);
@@ -313,7 +313,7 @@ int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
     {
         steambox::diagnostics::Info(L"Unhandled std::exception in wWinMain.");
         OutputDebugStringA(error.what());
-        OutputDebugStringW(L"\\n");
+        OutputDebugStringW(L"\n");
         return -1;
     }
     catch (...)
