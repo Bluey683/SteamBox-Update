@@ -2,6 +2,7 @@
 
 #include "DiagnosticLog.h"
 #include <winrt/Windows.Storage.h>
+#include <winrt/Windows.ApplicationModel.h>
 #include <fileapifromapp.h>
 #include <array>
 #include <string>
