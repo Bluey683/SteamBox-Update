@@ -48,6 +48,7 @@ struct SteamBoxView : implements<SteamBoxView, IFrameworkView>
 
     void SetWindow(CoreWindow const& window)
     {
+        steambox::diagnostics::Info(L"IFrameworkView SetWindow entered.");
         m_window = window;
         m_performance.Initialize();
         if (!m_renderer.Initialize(m_window))
@@ -116,6 +117,7 @@ struct SteamBoxView : implements<SteamBoxView, IFrameworkView>
 
     void Load(hstring const&)
     {
+        steambox::diagnostics::Info(L"IFrameworkView Load entered.");
         InitializeUserProfileAsync();
         ScanSteamGames();
     }
@@ -217,7 +219,9 @@ struct SteamBoxView : implements<SteamBoxView, IFrameworkView>
 
     void Run()
     {
+        steambox::diagnostics::Info(L"IFrameworkView Run entered.");
         m_window.Activate();
+        steambox::diagnostics::Info(L"CoreWindow activated; entering message loop.");
 
         while (m_running)
         {
@@ -273,6 +277,7 @@ struct SteamBoxView : implements<SteamBoxView, IFrameworkView>
 
     void Uninitialize()
     {
+        steambox::diagnostics::Info(L"IFrameworkView Uninitialize entered.");
         m_performance.Reset();
         m_renderer.Reset();
         m_renderer12.Reset();
@@ -289,7 +294,31 @@ struct SteamBoxViewSource : implements<SteamBoxViewSource, IFrameworkViewSource>
 
 int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 {
-    init_apartment(apartment_type::single_threaded);
-    CoreApplication::Run(make<SteamBoxViewSource>());
-    return 0;
+    OutputDebugStringW(L"[SteamBox] wWinMain entered.\\n");
+    try
+    {
+        init_apartment(apartment_type::single_threaded);
+        steambox::diagnostics::Info(L"Native entry point reached; starting CoreApplication.");
+        CoreApplication::Run(make<SteamBoxViewSource>());
+        steambox::diagnostics::Info(L"CoreApplication::Run returned normally.");
+        return 0;
+    }
+    catch (winrt::hresult_error const& error)
+    {
+        steambox::diagnostics::Error(L"CoreApplication::Run", error.code());
+        steambox::diagnostics::Info(error.message().c_str());
+        return static_cast<int>(error.code().value);
+    }
+    catch (std::exception const& error)
+    {
+        steambox::diagnostics::Info(L"Unhandled std::exception in wWinMain.");
+        OutputDebugStringA(error.what());
+        OutputDebugStringW(L"\\n");
+        return -1;
+    }
+    catch (...)
+    {
+        steambox::diagnostics::Info(L"Unknown exception in wWinMain.");
+        return -2;
+    }
 }
