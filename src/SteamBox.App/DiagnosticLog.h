@@ -19,14 +19,14 @@ namespace steambox::diagnostics
         {
             const auto folder = winrt::Windows::Storage::ApplicationData::Current().LocalFolder();
             const std::wstring path = std::wstring(folder.Path().c_str()) + L"\\SteamBox.log";
-            OutputDebugStringW((L"[SteamBox] Log path: " + path + L"\\n").c_str());
+            OutputDebugStringW((L"[SteamBox] Log path: " + path + L"\n").c_str());
             HANDLE file = CreateFile2(path.c_str(), FILE_APPEND_DATA,
                 FILE_SHARE_READ | FILE_SHARE_WRITE, OPEN_ALWAYS, nullptr);
             if (file == INVALID_HANDLE_VALUE)
             {
                 const DWORD error = GetLastError();
                 wchar_t failure[160]{};
-                swprintf_s(failure, L"[SteamBox] Could not create SteamBox.log. Win32=%lu\\n",
+                swprintf_s(failure, L"[SteamBox] Could not create SteamBox.log. Win32=%lu\n",
                     static_cast<unsigned long>(error));
                 OutputDebugStringW(failure);
                 return;
@@ -53,11 +53,11 @@ namespace steambox::diagnostics
         {
             OutputDebugStringW(L"[SteamBox] WinRT error while opening LocalState log: ");
             OutputDebugStringW(error.message().c_str());
-            OutputDebugStringW(L"\\n");
+            OutputDebugStringW(L"\n");
         }
         catch (...)
         {
-            OutputDebugStringW(L"[SteamBox] Unknown error while writing LocalState log.\\n");
+            OutputDebugStringW(L"[SteamBox] Unknown error while writing LocalState log.\n");
         }
     }
 
