@@ -9,6 +9,7 @@
 #include "CoreWindowRenderer.h"
 #include "CoreWindowD3D12Renderer.h"
 #include "DiagnosticLog.h"
+#include "RuntimeDependencies.h"
 #include "PerformanceMonitor.h"
 #include "SteamGameLibrary.h"
 #include "../../tools/user-profile/UserProfile.h"
@@ -119,6 +120,7 @@ struct SteamBoxView : implements<SteamBoxView, IFrameworkView>
     {
         steambox::diagnostics::Info(L"IFrameworkView Load entered.");
         InitializeUserProfileAsync();
+        steambox::runtime::InspectPackagedRuntime();
         ScanSteamGames();
     }
 
